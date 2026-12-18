@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7E6">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<title>ZIP IT! — by BROT2YOU</title>
+<meta name="claude:search" content="ZIP IT! est un jeu de mots interdits pour la classe de langues au collège, en anglais, français, espagnol, italien, catalan et allemand. Des équipes font deviner des mots sans dire les mots interdits, avec chrono, points, passes et coups de pouce. On peut créer, importer et imprimer ses propres cartes. Style pop coloré, gros boutons, pensé pour tablette et vidéoprojecteur.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1b2e; --paper:#FFF7E6; --white:#fff;
+  --pink:#FF5DA2; --blue:#38B6FF; --yellow:#FFC93C; --green:#2BC48A;
+  --orange:#FF8C42; --purple:#7B61FF; --red:#FF4D4D;
+  --title:'Fredoka','Nunito',system-ui,sans-serif;
+  --body:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--body);color:var(--ink);background-color:var(--paper);
+  background-image:radial-gradient(rgba(29,27,46,.09) 1.6px,transparent 1.7px);
+  background-size:20px 20px;min-height:100vh;
+  -webkit-text-size-adjust:100%;
+}
+body.dys{--title:'Lexend',sans-serif;--body:'Lexend',sans-serif;letter-spacing:.03em;word-spacing:.08em}
+button{font-family:var(--title);color:var(--ink);cursor:pointer}
+input,select,textarea{font-family:var(--body);font-size:16px;color:var(--ink)}
+h1,h2,h3{font-family:var(--title);margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 120px}
+
+/* ---------- boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:3px solid var(--ink);border-radius:18px;background:var(--white);
+  box-shadow:0 5px 0 var(--ink);padding:12px 18px;font-size:18px;font-weight:600;
+  transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.big{width:100%;padding:16px 18px;font-size:22px}
+.btn.go{background:var(--green)}
+.btn.pink{background:var(--pink)}
+.btn.blue{background:var(--blue)}
+.btn.yellow{background:var(--yellow)}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn small{font-family:var(--body);font-size:13px;font-weight:700;opacity:.8}
+.icon-btn{width:46px;height:46px;border:3px solid var(--ink);border-radius:14px;background:var(--white);
+  box-shadow:0 4px 0 var(--ink);font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.icon-btn.off{opacity:.55}
+
+/* ---------- barre du haut ---------- */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));
+  background:rgba(255,247,230,.94);border-bottom:3px solid var(--ink)}
+.topbar h1{font-size:22px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- panneaux ---------- */
+.panel{background:var(--white);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);
+  padding:16px;margin:0 0 18px}
+.panel h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);
+  align-items:center;justify-content:center;font-size:15px;flex:none}
+.hint{font-size:14px;opacity:.75;margin:-4px 0 10px}
+
+/* ---------- accueil ---------- */
+.home{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 18px calc(24px + env(safe-area-inset-bottom));text-align:center;position:relative;overflow:hidden}
+.home-tools{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;display:flex;gap:8px}
+.logo{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
+.tile{width:58px;height:66px;border:3px solid var(--ink);border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka',sans-serif;font-weight:700;font-size:44px;box-shadow:0 5px 0 var(--ink);position:relative;
+  animation:bob 2.6s ease-in-out infinite}
+.tile:nth-child(1){background:var(--pink);transform:rotate(-6deg);animation-delay:0s}
+.tile:nth-child(2){background:var(--yellow);transform:rotate(4deg);animation-delay:.2s}
+.tile:nth-child(3){background:var(--blue);transform:rotate(-3deg);animation-delay:.4s}
+.tile:nth-child(4){background:var(--green);transform:rotate(5deg);animation-delay:.6s}
+.tile:nth-child(5){background:var(--orange);transform:rotate(-5deg);animation-delay:.8s}
+.tile.no:after{content:"";position:absolute;left:8px;right:8px;top:50%;height:6px;margin-top:-3px;background:var(--red);
+  border:2px solid var(--ink);border-radius:4px;transform:rotate(-35deg)}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.pop-badge{display:inline-block;margin-top:8px;background:var(--purple);color:#fff;font-family:'Fredoka',sans-serif;font-weight:700;
+  font-size:30px;padding:4px 20px;border:3px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 var(--ink);transform:rotate(-3deg)}
+.tagline{font-size:18px;font-weight:800;max-width:420px;margin:18px auto 6px}
+.bubbles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 22px;max-width:480px}
+.bubble{background:var(--white);border:3px solid var(--ink);border-radius:16px;padding:6px 12px;font-family:var(--title);font-weight:600;
+  font-size:15px;position:relative;box-shadow:3px 3px 0 var(--ink)}
+.bubble b{display:inline-block;background:var(--c);border:2px solid var(--ink);border-radius:8px;padding:0 5px;margin-right:6px;font-size:12px}
+.home-btns{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px}
+.sign{margin-top:26px;font-size:13px;font-weight:800;opacity:.6;letter-spacing:.08em}
+
+/* ---------- réglages ---------- */
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:460px){.lang-grid{grid-template-columns:repeat(2,1fr)}}
+.lang-chip{border:3px solid var(--ink);border-radius:18px;background:var(--white);padding:10px 8px;text-align:center;
+  box-shadow:0 4px 0 var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.lang-chip .code{display:inline-block;background:var(--c);border:2px solid var(--ink);border-radius:10px;padding:2px 8px;font-size:15px}
+.lang-chip .ln{font-size:18px;font-weight:700}
+.lang-chip small{font-family:var(--body);font-size:12px;font-weight:700;opacity:.7}
+.lang-chip.on{background:var(--c);transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.lang-chip.on .code{background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:3px solid var(--ink);border-radius:14px;background:var(--white);padding:9px 14px;font-size:16px;font-weight:600;
+  box-shadow:0 3px 0 var(--ink)}
+.seg button.on{background:var(--yellow);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.seg button small{display:block;font-family:var(--body);font-size:11px;font-weight:800;opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:3px solid var(--ink);border-radius:999px;background:var(--white);padding:7px 12px;font-size:15px;font-weight:600}
+.chip.on{background:var(--blue)}
+.chip.zero{opacity:.35}
+.chip .n{font-family:var(--body);font-size:12px;font-weight:800;opacity:.7;margin-left:3px}
+.team-row{display:flex;flex-direction:column;gap:8px;border:3px solid var(--ink);border-radius:16px;padding:10px;margin-bottom:10px;
+  background:linear-gradient(90deg,var(--c) 0 12px,#fff 12px)}
+.team-row .tr-line{display:flex;gap:8px;align-items:center;padding-left:10px}
+.team-ico{font-size:26px}
+.field{width:100%;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;font-weight:700}
+.field:focus{outline:none;box-shadow:0 0 0 3px var(--yellow)}
+.small-field{font-size:14px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:2px dashed rgba(29,27,46,.2)}
+.row:first-of-type{border-top:0}
+.row .lab{font-weight:800}
+.row .lab small{display:block;font-weight:600;opacity:.65;font-size:13px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper b{font-family:var(--title);font-size:22px;min-width:28px;text-align:center}
+.switch{width:62px;height:36px;border-radius:999px;border:3px solid var(--ink);background:#ddd;position:relative;flex:none;padding:0}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .15s}
+.switch.on{background:var(--green)}
+.switch.on:after{left:27px}
+.sticky-start{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(rgba(255,247,230,0),var(--paper) 30%);z-index:15}
+.sticky-start .btn{max-width:732px;margin:0 auto;display:flex}
+
+/* ---------- écran prêt ---------- */
+.ready{min-height:100vh;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  max-width:640px;margin:0 auto}
+.ready-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.round-pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-family:var(--title);font-weight:600}
+.team-banner{background:var(--team);border:3px solid var(--ink);border-radius:26px;box-shadow:7px 7px 0 var(--ink);padding:26px 18px;text-align:center;
+  animation:popin .35s ease-out}
+.team-banner .big-ico{font-size:64px;line-height:1}
+.team-banner h2{font-size:34px;margin:6px 0}
+.team-banner p{font-size:19px;font-weight:800;margin:8px 0 0}
+.team-banner .who{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:4px 12px;margin-top:8px;font-family:var(--title);font-size:24px;font-weight:700}
+.watch{margin:18px 0;background:#fff;border:3px dashed var(--ink);border-radius:18px;padding:12px 14px;font-weight:800;text-align:center}
+.score-mini{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+.score-mini span{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-family:var(--title);font-weight:600}
+.score-mini span i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid var(--ink);margin-right:6px;font-style:normal}
+.spacer{flex:1}
+
+/* ---------- jeu ---------- */
+.play{min-height:100vh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  max-width:640px;margin:0 auto}
+.play-top{display:flex;align-items:center;gap:8px}
+.team-pill{flex:1;background:var(--team);border:3px solid var(--ink);border-radius:999px;padding:7px 14px;font-family:var(--title);font-weight:700;
+  font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turn-pts{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:7px 12px;font-family:var(--title);font-weight:700;font-size:17px;min-width:56px;text-align:center}
+.timer{display:flex;align-items:center;gap:10px;margin:12px 0 10px}
+.timer-bar{flex:1;height:22px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.timer-bar i{display:block;height:100%;background:var(--green);border-right:3px solid var(--ink);transition:width .2s linear}
+.timer b{font-family:var(--title);font-size:34px;min-width:58px;text-align:right}
+.timer.hurry .timer-bar i{background:var(--red)}
+.timer.hurry b{color:var(--red);animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.18)}}
+.card-zone{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 0 8px}
+.tcard{width:100%;max-width:440px;background:#fff;border:4px solid var(--ink);border-radius:28px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;
+  position:relative;animation:cardin .28s cubic-bezier(.2,1.4,.5,1)}
+@keyframes cardin{from{transform:translateX(40px) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes popin{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.tc-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-family:var(--title);font-weight:600;font-size:14px}
+.tc-lang{background:var(--lang);border:2px solid var(--ink);border-radius:8px;padding:1px 8px}
+.tc-lvl{color:var(--orange);font-size:16px}
+.tc-word{background:var(--lang);margin:10px 14px 0;border:3px solid var(--ink);border-radius:20px;padding:22px 10px;text-align:center;
+  font-family:var(--title);font-weight:700;font-size:44px;line-height:1.05;word-break:break-word;text-transform:uppercase}
+.tc-word.long{font-size:34px}.tc-word.xlong{font-size:27px}
+.tc-taboo{padding:12px 16px 16px}
+.tc-label{font-family:var(--title);font-weight:700;color:var(--red);font-size:15px;text-align:center;margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+.tc-taboo ul{list-style:none;margin:0;padding:0}
+.tc-taboo li{font-family:var(--title);font-weight:600;font-size:24px;text-align:center;padding:5px 0;border-top:2px dashed rgba(29,27,46,.18)}
+.tc-taboo li:first-child{border-top:0}
+.tc-cover{display:none;position:absolute;inset:0;background:var(--purple);color:#fff;align-items:center;justify-content:center;text-align:center;
+  font-family:var(--title);font-size:26px;font-weight:700;line-height:1.3}
+.tc-cover small{font-size:15px;opacity:.9}
+.tcard.hidden .tc-cover{display:flex}
+.tools{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.chip-btn{border:3px solid var(--ink);border-radius:999px;background:#fff;padding:7px 14px;font-size:15px;font-weight:600;box-shadow:0 3px 0 var(--ink)}
+.chip-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.actions{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:10px}
+.act{border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:12px 4px;font-size:30px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1}
+.act span{font-size:17px;font-weight:700}
+.act small{font-family:var(--body);font-size:12px;font-weight:800;opacity:.8}
+.act:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ink)}
+.act.taboo{background:var(--red);color:#fff}
+.act.taboo span{color:#fff}
+.act.pass{background:var(--yellow)}
+.act.ok{background:var(--green)}
+.act[disabled]{opacity:.4}
+
+/* ---------- coup de pouce ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(29,27,46,.35);z-index:40}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fff;border-top:4px solid var(--ink);border-radius:26px 26px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:72vh;overflow:auto;animation:up .25s ease-out;max-width:680px;margin:0 auto}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{font-size:19px;margin:6px 0 8px}
+.phr{display:flex;flex-wrap:wrap;gap:7px}
+.phr span{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:6px 10px;font-weight:800;font-size:15px}
+.sheet .note{font-size:13px;opacity:.7;margin-top:12px}
+
+/* ---------- bilan du tour ---------- */
+.recap-list{list-style:none;margin:0;padding:0}
+.recap-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:3px solid var(--ink);border-radius:14px;margin-bottom:8px;background:#fff;cursor:pointer}
+.recap-list li .w{flex:1;font-family:var(--title);font-weight:600;font-size:19px}
+.recap-list li .r{font-family:var(--title);font-weight:700;font-size:14px;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.r-ok .r{background:var(--green)}.r-taboo .r{background:var(--red);color:#fff}.r-pass .r{background:var(--yellow)}.r-none .r{background:#eee}
+.r-ok{background:#E6FBF2 !important}.r-taboo{background:#FFE9E9 !important}
+.big-total{text-align:center;font-family:var(--title);font-weight:700;font-size:46px;margin:6px 0}
+.big-total small{display:block;font-size:16px;font-weight:600;opacity:.7}
+
+/* ---------- fin ---------- */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:20px 0 10px;min-height:220px}
+.pod{flex:1;max-width:150px;text-align:center}
+.pod .blk{background:var(--c);border:3px solid var(--ink);border-radius:16px 16px 0 0;box-shadow:5px 0 0 var(--ink);display:flex;align-items:flex-start;justify-content:center;
+  font-family:var(--title);font-weight:700;font-size:34px;padding-top:8px;animation:grow .6s ease-out}
+@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.pod .nm{font-family:var(--title);font-weight:700;font-size:16px;margin-bottom:4px;word-break:break-word}
+.pod .sc{font-weight:800;font-size:15px;margin-bottom:6px}
+.stats-tbl{width:100%;border-collapse:collapse;font-weight:700}
+.stats-tbl th,.stats-tbl td{padding:8px 6px;border-bottom:2px dashed rgba(29,27,46,.2);text-align:center}
+.stats-tbl th:first-child,.stats-tbl td:first-child{text-align:left}
+.vocab{display:flex;flex-wrap:wrap;gap:6px}
+.vocab span{border:2px solid var(--ink);border-radius:10px;padding:4px 9px;font-weight:800;font-size:15px;background:#fff}
+.vocab span.v-ok{background:#C9F5E3}.vocab span.v-taboo{background:#FFD0D0}.vocab span.v-pass{background:#FFF0C2}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;border:2px solid var(--ink);z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- mes cartes ---------- */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.tabs button{flex:none;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:7px 12px;font-weight:700;font-size:15px}
+.tabs button.on{background:var(--c)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-grid .full{grid-column:1/-1}
+label.l{font-weight:800;font-size:14px;display:block;margin:10px 0 4px}
+.mini-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mini{border:3px solid var(--ink);border-radius:16px;background:#fff;overflow:hidden;position:relative}
+.mini .mw{background:var(--c);padding:8px 34px 8px 10px;font-family:var(--title);font-weight:700;font-size:17px;border-bottom:3px solid var(--ink);text-transform:uppercase;word-break:break-word}
+.mini ul{margin:0;padding:6px 10px 8px;list-style:none;font-weight:700;font-size:13px}
+.mini ul li:before{content:"🚫 ";font-size:10px}
+.mini .meta{padding:0 10px 8px;font-size:12px;font-weight:800;opacity:.65}
+.mini .mact{position:absolute;top:5px;right:5px;display:flex;gap:4px}
+.mini .mact button{width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;background:#fff;font-size:13px;padding:0}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.btn-row .btn{flex:1;min-width:150px;font-size:16px}
+details.base summary{font-family:var(--title);font-weight:700;font-size:18px;cursor:pointer;list-style:none}
+details.base summary::-webkit-details-marker{display:none}
+details.base summary:before{content:"▸ "}
+details.base[open] summary:before{content:"▾ "}
+
+/* ---------- règles ---------- */
+.steps{display:grid;gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start}
+.step .bigemo{font-size:34px;line-height:1;flex:none;width:52px;height:52px;border:3px solid var(--ink);border-radius:16px;display:flex;align-items:center;justify-content:center;background:var(--c)}
+.step p{margin:2px 0 0;font-weight:700}
+.step h3{font-size:18px}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.pts div{border:3px solid var(--ink);border-radius:14px;padding:10px 4px;font-family:var(--title);font-weight:700}
+.pts div small{display:block;font-family:var(--body);font-weight:800;font-size:12px;opacity:.75}
+.tips li{margin-bottom:8px;font-weight:700}
+
+/* ---------- modale & toast ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(29,27,46,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 var(--ink);padding:20px;max-width:400px;width:100%;text-align:center;animation:popin .2s ease-out}
+.modal h3{font-size:24px;margin-bottom:8px}
+.modal p{font-weight:700;margin:0 0 16px}
+.modal .btn{width:100%;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;
+  padding:12px 18px;border-radius:16px;font-weight:800;z-index:80;opacity:0;pointer-events:none;transition:all .25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#flash{position:fixed;inset:0;z-index:50;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+#flash b{font-family:'Fredoka',sans-serif;font-size:90px;font-weight:700;border:5px solid var(--ink);border-radius:30px;padding:6px 26px;box-shadow:8px 8px 0 var(--ink);background:#fff;transform:rotate(-8deg)}
+#flash.ok b{background:var(--green)}#flash.taboo b{background:var(--red);color:#fff}#flash.pass b{background:var(--yellow);font-size:56px}
+#flash.show{animation:flash .55s ease-out}
+@keyframes flash{0%{opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1.05)}70%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* ---------- visuels ---------- */
+.hero{width:100%;max-width:520px;border:3px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);display:block;margin:6px auto 0;background:#fff}
+.logo.small .tile{width:48px;height:56px;font-size:36px}
+.lang-chip img{height:74px;width:auto;display:block;margin:0 auto 2px;transition:transform .15s}
+.lang-chip.on img{transform:scale(1.08) rotate(-3deg)}
+.chip img{width:24px;height:24px;vertical-align:-6px;margin-right:4px;border-radius:6px}
+.tico{width:30px;height:30px;vertical-align:middle;margin-right:4px}
+.team-row .tico{width:44px;height:44px;flex:none}
+.team-banner .big-img{width:110px;height:110px;display:block;margin:0 auto}
+.ready-img{width:100%;border:3px solid var(--ink);border-radius:20px;display:block;margin:16px 0 0;box-shadow:5px 5px 0 var(--ink)}
+.tc-cover{background:#C99BF5 url(img/card-back.webp) center/cover no-repeat}
+.tc-cover div{background:rgba(255,255,255,.92);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:10px 16px;font-size:20px}
+#flash .burst{position:relative;width:min(78vw,420px)}
+#flash .burst img{width:100%;display:block}
+#flash .burst span{position:absolute;right:4%;top:2%;font-family:'Fredoka',sans-serif;font-weight:700;font-size:52px;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:0 14px;transform:rotate(8deg);box-shadow:4px 4px 0 var(--ink)}
+.sheet .mascot{width:70px;float:right;margin:-6px 0 0 8px}
+.recap-hero{width:130px;display:block;margin:0 auto -6px}
+.podium-img{width:100%;border-radius:18px;border:3px solid var(--ink);display:block;margin-bottom:6px}
+.pod .badge{width:56px;height:56px;display:block;margin:0 auto 4px}
+.rules-hero{width:150px;display:block;margin:0 auto 10px}
+.step .bigemo img{width:46px;height:46px}
+.pts img{width:100%;max-width:110px;display:block;margin:0 auto 4px}
+
+.ui-btn{width:auto;padding:0 8px;gap:2px;font-size:17px}
+.ui-btn small{font-family:var(--title);font-size:12px;font-weight:700}
+.chip .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--fc);margin-right:6px;vertical-align:-1px}
+.chip.add{border-style:dashed;background:var(--paper)}
+.lang-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
+.lang-pick .lang-chip img{height:62px}
+.folder-actions{margin-top:14px}
+.folder-actions .btn{min-width:130px;font-size:15px;padding:10px 12px}
+.form-grid .full select{width:100%}
+
+/* ---------- impression ---------- */
+#print{display:none}
+@media print{
+  body{background:#fff}
+  body > *{display:none !important}
+  #print{display:block !important}
+  .p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+  .p-card{border:2px solid #1d1b2e;border-radius:4mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p-w{background:var(--c);padding:4mm;text-align:center;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15pt;text-transform:uppercase;border-bottom:2px solid #1d1b2e}
+  .p-card ul{list-style:none;margin:0;padding:2mm 3mm;text-align:center;font-family:'Nunito',sans-serif;font-weight:700;font-size:11pt}
+  .p-card li{padding:1mm 0;border-top:1px dashed #bbb}
+  .p-card li:first-child{border-top:0}
+  .p-f{font-size:7pt;text-align:center;padding:0 0 2mm;font-family:'Nunito',sans-serif;opacity:.7}
+  .p-back{border:2px solid #1d1b2e;border-radius:4mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .p-back img{width:100%;display:block}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="flash"><b></b></div>
+<div id="toast"></div>
+<div id="print"></div>
+<input type="file" id="import-file" accept=".json,application/json" style="display:none">
+
+<!-- =========== CARTES (mot|interdit1,interdit2,...|thème|niveau 1=facile 2=défi) =========== -->
+<script type="application/json" id="data-cards">
+{
+"en":[
+"teacher|school,class,student,lesson,learn|school|1",
+"pencil|write,pen,draw,rubber,paper|school|1",
+"homework|house,school,teacher,exercise,evening|school|1",
+"playground|school,break,play,outside,children|school|1",
+"library|books,read,quiet,borrow,librarian|school|1",
+"schoolbag|bag,school,carry,books,back|school|1",
+"timetable|school,hours,lessons,Monday,subjects|school|2",
+"canteen|eat,lunch,school,food,tray|school|2",
+"kitchen|cook,room,food,fridge,oven|home|1",
+"bedroom|bed,sleep,room,night,house|home|1",
+"fridge|cold,kitchen,food,milk,keep|home|1",
+"sofa|sit,living room,TV,comfortable,couch|home|1",
+"garden|flowers,grass,outside,house,plants|home|1",
+"stairs|up,down,floor,steps,climb|home|2",
+"pizza|Italy,cheese,tomato,slice,round|food|1",
+"breakfast|morning,eat,cereal,first,meal|food|1",
+"chocolate|sweet,brown,cocoa,bar,eat|food|1",
+"sandwich|bread,ham,lunch,cheese,eat|food|1",
+"strawberry|red,fruit,summer,jam,cream|food|1",
+"pancake|flat,breakfast,syrup,round,Tuesday|food|2",
+"fish and chips|fish,chips,British,fried,eat|food|2",
+"elephant|big,grey,trunk,Africa,ears|animals|1",
+"penguin|bird,cold,black,white,ice|animals|1",
+"giraffe|neck,long,tall,Africa,spots|animals|1",
+"spider|legs,eight,web,insect,scary|animals|1",
+"rabbit|ears,carrot,jump,pet,Easter|animals|1",
+"owl|bird,night,eyes,wise,Harry Potter|animals|2",
+"hand|fingers,arm,five,hold,wave|body|1",
+"teeth|mouth,white,brush,dentist,bite|body|1",
+"umbrella|rain,wet,open,weather,carry|clothes|1",
+"sunglasses|sun,eyes,summer,dark,wear|clothes|1",
+"trainers|shoes,sport,feet,run,wear|clothes|2",
+"football|ball,goal,team,kick,player|sport|1",
+"swimming|water,pool,sea,swim,sport|sport|1",
+"referee|football,whistle,match,rules,card|sport|2",
+"birthday|cake,candles,party,presents,age|leisure|1",
+"holidays|school,summer,travel,beach,rest|leisure|1",
+"camera|photo,picture,phone,click,take|leisure|2",
+"nightmare|dream,sleep,bad,night,scary|leisure|2",
+"hospital|doctor,nurse,ill,ambulance,sick|city|1",
+"supermarket|shop,buy,food,trolley,money|city|1",
+"bakery|bread,baker,cake,shop,buy|city|2",
+"neighbour|next door,house,live,street,friend|city|2",
+"Big Ben|London,clock,tower,bell,time|city|2",
+"plane|fly,airport,sky,pilot,travel|transport|1",
+"bicycle|bike,wheels,ride,pedal,two|transport|1",
+"double-decker|bus,London,red,two,floors|transport|2",
+"rainbow|colours,rain,sky,sun,seven|nature|1",
+"snowman|snow,winter,carrot,cold,build|nature|1",
+"volcano|lava,mountain,hot,erupt,fire|nature|2",
+"firefighter|fire,water,truck,red,emergency|jobs|2",
+"astronaut|space,moon,rocket,stars,NASA|jobs|2",
+"smartphone|phone,call,screen,apps,text|tech|1",
+"video game|play,console,screen,controller,level|tech|1",
+"password|secret,computer,log in,letters,account|tech|2",
+"selfie|photo,phone,yourself,picture,Instagram|tech|2"
+],
+"fr":[
+"professeur|école,classe,élève,cours,apprendre|school|1",
+"crayon|écrire,stylo,dessiner,gomme,papier|school|1",
+"devoirs|maison,école,prof,exercice,soir|school|1",
+"cour de récréation|école,pause,jouer,dehors,enfants|school|1",
+"bibliothèque|livres,lire,silence,emprunter,CDI|school|1",
+"cartable|sac,école,porter,livres,dos|school|1",
+"emploi du temps|heures,cours,lundi,matières,semaine|school|2",
+"cantine|manger,midi,école,repas,plateau|school|2",
+"cuisine|cuisiner,pièce,manger,frigo,four|home|1",
+"chambre|lit,dormir,pièce,nuit,maison|home|1",
+"frigo|froid,cuisine,nourriture,lait,réfrigérateur|home|1",
+"canapé|s'asseoir,salon,télé,confortable,divan|home|1",
+"jardin|fleurs,herbe,dehors,maison,plantes|home|1",
+"escalier|monter,descendre,étage,marches,grimper|home|2",
+"pizza|Italie,fromage,tomate,part,ronde|food|1",
+"petit-déjeuner|matin,manger,céréales,premier,repas|food|1",
+"chocolat|sucré,marron,cacao,tablette,manger|food|1",
+"sandwich|pain,jambon,midi,fromage,baguette|food|1",
+"fraise|rouge,fruit,été,confiture,chantilly|food|1",
+"crêpe|Bretagne,Chandeleur,farine,ronde,Nutella|food|2",
+"croissant|beurre,boulangerie,matin,pâte,viennoiserie|food|2",
+"éléphant|gros,gris,trompe,Afrique,oreilles|animals|1",
+"pingouin|oiseau,froid,noir,blanc,glace|animals|1",
+"girafe|cou,long,grande,Afrique,taches|animals|1",
+"araignée|pattes,huit,toile,insecte,peur|animals|1",
+"lapin|oreilles,carotte,sauter,animal,Pâques|animals|1",
+"hibou|oiseau,nuit,yeux,chouette,Harry Potter|animals|2",
+"main|doigts,bras,cinq,tenir,coucou|body|1",
+"dents|bouche,blanches,brosser,dentiste,mordre|body|1",
+"parapluie|pluie,mouillé,ouvrir,météo,porter|clothes|1",
+"lunettes de soleil|soleil,yeux,été,noires,porter|clothes|1",
+"baskets|chaussures,sport,pieds,courir,porter|clothes|2",
+"football|ballon,but,équipe,pied,joueur|sport|1",
+"natation|eau,piscine,mer,nager,sport|sport|1",
+"arbitre|football,sifflet,match,règles,carton|sport|2",
+"anniversaire|gâteau,bougies,fête,cadeaux,âge|leisure|1",
+"vacances|école,été,voyage,plage,repos|leisure|1",
+"appareil photo|photo,image,téléphone,clic,prendre|leisure|2",
+"cauchemar|rêve,dormir,mauvais,nuit,peur|leisure|2",
+"hôpital|médecin,infirmière,malade,ambulance,soigner|city|1",
+"supermarché|magasin,acheter,courses,caddie,argent|city|1",
+"boulangerie|pain,boulanger,croissant,magasin,baguette|city|2",
+"voisin|à côté,maison,habiter,rue,porte|city|2",
+"tour Eiffel|Paris,monument,fer,haute,France|city|2",
+"avion|voler,aéroport,ciel,pilote,voyage|transport|1",
+"vélo|bicyclette,roues,pédaler,deux,rouler|transport|1",
+"métro|Paris,train,sous-terre,station,ticket|transport|2",
+"arc-en-ciel|couleurs,pluie,ciel,soleil,sept|nature|1",
+"bonhomme de neige|neige,hiver,carotte,froid,construire|nature|1",
+"volcan|lave,montagne,chaud,éruption,feu|nature|2",
+"pompier|feu,eau,camion,rouge,urgence|jobs|2",
+"astronaute|espace,lune,fusée,étoiles,Thomas Pesquet|jobs|2",
+"smartphone|téléphone,appeler,écran,applis,SMS|tech|1",
+"jeu vidéo|jouer,console,écran,manette,niveau|tech|1",
+"mot de passe|secret,ordinateur,connexion,lettres,compte|tech|2",
+"selfie|photo,téléphone,soi-même,image,Instagram|tech|2"
+],
+"es":[
+"profesor|colegio,clase,alumno,lección,aprender|school|1",
+"lápiz|escribir,bolígrafo,dibujar,goma,papel|school|1",
+"deberes|casa,colegio,profesor,ejercicio,tarde|school|1",
+"patio|colegio,recreo,jugar,fuera,niños|school|1",
+"biblioteca|libros,leer,silencio,prestar,estantería|school|1",
+"mochila|bolsa,colegio,llevar,libros,espalda|school|1",
+"horario|horas,clases,lunes,asignaturas,semana|school|2",
+"comedor|comer,mediodía,colegio,comida,bandeja|school|2",
+"cocina|cocinar,habitación,comida,nevera,horno|home|1",
+"dormitorio|cama,dormir,habitación,noche,casa|home|1",
+"nevera|frío,cocina,comida,leche,frigorífico|home|1",
+"sofá|sentarse,salón,tele,cómodo,sillón|home|1",
+"jardín|flores,hierba,fuera,casa,plantas|home|1",
+"escalera|subir,bajar,piso,escalones,planta|home|2",
+"pizza|Italia,queso,tomate,trozo,redonda|food|1",
+"desayuno|mañana,comer,cereales,primera,comida|food|1",
+"chocolate|dulce,marrón,cacao,tableta,churros|food|1",
+"bocadillo|pan,jamón,mediodía,queso,comer|food|1",
+"fresa|roja,fruta,verano,mermelada,nata|food|1",
+"tortilla|huevos,patatas,España,cebolla,sartén|food|2",
+"paella|arroz,Valencia,marisco,sartén,España|food|2",
+"elefante|grande,gris,trompa,África,orejas|animals|1",
+"pingüino|pájaro,frío,negro,blanco,hielo|animals|1",
+"jirafa|cuello,largo,alta,África,manchas|animals|1",
+"araña|patas,ocho,tela,insecto,miedo|animals|1",
+"conejo|orejas,zanahoria,saltar,mascota,Pascua|animals|1",
+"búho|pájaro,noche,ojos,lechuza,Harry Potter|animals|2",
+"mano|dedos,brazo,cinco,coger,saludar|body|1",
+"dientes|boca,blancos,cepillo,dentista,morder|body|1",
+"paraguas|lluvia,mojado,abrir,tiempo,llevar|clothes|1",
+"gafas de sol|sol,ojos,verano,oscuras,llevar|clothes|1",
+"zapatillas|zapatos,deporte,pies,correr,llevar|clothes|2",
+"fútbol|balón,gol,equipo,pie,jugador|sport|1",
+"natación|agua,piscina,mar,nadar,deporte|sport|1",
+"árbitro|fútbol,silbato,partido,reglas,tarjeta|sport|2",
+"cumpleaños|tarta,velas,fiesta,regalos,años|leisure|1",
+"vacaciones|colegio,verano,viajar,playa,descansar|leisure|1",
+"cámara|foto,imagen,móvil,clic,sacar|leisure|2",
+"pesadilla|sueño,dormir,mala,noche,miedo|leisure|2",
+"flamenco|baile,guitarra,Andalucía,bailar,España|leisure|2",
+"hospital|médico,enfermera,enfermo,ambulancia,curar|city|1",
+"supermercado|tienda,comprar,comida,carro,dinero|city|1",
+"panadería|pan,panadero,barra,tienda,comprar|city|2",
+"vecino|al lado,casa,vivir,calle,piso|city|2",
+"avión|volar,aeropuerto,cielo,piloto,viajar|transport|1",
+"bicicleta|bici,ruedas,pedalear,dos,montar|transport|1",
+"arcoíris|colores,lluvia,cielo,sol,siete|nature|1",
+"muñeco de nieve|nieve,invierno,zanahoria,frío,hacer|nature|1",
+"volcán|lava,montaña,caliente,erupción,fuego|nature|2",
+"bombero|fuego,agua,camión,rojo,emergencia|jobs|2",
+"astronauta|espacio,luna,cohete,estrellas,NASA|jobs|2",
+"móvil|teléfono,llamar,pantalla,aplicaciones,mensaje|tech|1",
+"videojuego|jugar,consola,pantalla,mando,nivel|tech|1",
+"contraseña|secreto,ordenador,entrar,letras,cuenta|tech|2",
+"selfi|foto,móvil,uno mismo,imagen,Instagram|tech|2"
+],
+"it":[
+"insegnante|scuola,classe,alunno,lezione,imparare|school|1",
+"matita|scrivere,penna,disegnare,gomma,carta|school|1",
+"compiti|casa,scuola,professore,esercizio,sera|school|1",
+"cortile|scuola,ricreazione,giocare,fuori,bambini|school|1",
+"biblioteca|libri,leggere,silenzio,prestito,scaffale|school|1",
+"zaino|borsa,scuola,portare,libri,schiena|school|1",
+"orario|ore,lezioni,lunedì,materie,settimana|school|2",
+"mensa|mangiare,pranzo,scuola,cibo,vassoio|school|2",
+"cucina|cucinare,stanza,cibo,frigo,forno|home|1",
+"camera da letto|letto,dormire,stanza,notte,casa|home|1",
+"frigorifero|freddo,cucina,cibo,latte,frigo|home|1",
+"divano|sedersi,salotto,TV,comodo,poltrona|home|1",
+"giardino|fiori,erba,fuori,casa,piante|home|1",
+"scala|salire,scendere,piano,gradini,su|home|2",
+"pizza|Napoli,mozzarella,pomodoro,forno,fetta|food|1",
+"colazione|mattina,mangiare,cornetto,prima,pasto|food|1",
+"cioccolato|dolce,marrone,cacao,tavoletta,Nutella|food|1",
+"panino|pane,prosciutto,pranzo,formaggio,mangiare|food|1",
+"fragola|rossa,frutta,estate,marmellata,panna|food|1",
+"gelato|freddo,estate,cono,gusti,coppetta|food|1",
+"spaghetti|pasta,lunghi,pomodoro,forchetta,Italia|food|2",
+"elefante|grande,grigio,proboscide,Africa,orecchie|animals|1",
+"pinguino|uccello,freddo,nero,bianco,ghiaccio|animals|1",
+"giraffa|collo,lungo,alta,Africa,macchie|animals|1",
+"ragno|zampe,otto,ragnatela,insetto,paura|animals|1",
+"coniglio|orecchie,carota,saltare,animale,Pasqua|animals|1",
+"gufo|uccello,notte,occhi,civetta,Harry Potter|animals|2",
+"mano|dita,braccio,cinque,prendere,salutare|body|1",
+"denti|bocca,bianchi,spazzolino,dentista,mordere|body|1",
+"ombrello|pioggia,bagnato,aprire,tempo,portare|clothes|1",
+"occhiali da sole|sole,occhi,estate,scuri,portare|clothes|1",
+"scarpe da ginnastica|scarpe,sport,piedi,correre,palestra|clothes|2",
+"calcio|pallone,gol,squadra,piede,giocatore|sport|1",
+"nuoto|acqua,piscina,mare,nuotare,sport|sport|1",
+"arbitro|calcio,fischietto,partita,regole,cartellino|sport|2",
+"compleanno|torta,candeline,festa,regali,anni|leisure|1",
+"vacanze|scuola,estate,viaggio,spiaggia,riposo|leisure|1",
+"macchina fotografica|foto,immagine,telefono,clic,scattare|leisure|2",
+"incubo|sogno,dormire,brutto,notte,paura|leisure|2",
+"ospedale|medico,infermiera,malato,ambulanza,curare|city|1",
+"supermercato|negozio,comprare,spesa,carrello,soldi|city|1",
+"panetteria|pane,panettiere,forno,negozio,comprare|city|2",
+"vicino di casa|accanto,casa,abitare,strada,porta|city|2",
+"Colosseo|Roma,gladiatori,antico,monumento,romani|city|2",
+"aereo|volare,aeroporto,cielo,pilota,viaggio|transport|1",
+"bicicletta|bici,ruote,pedalare,due,andare|transport|1",
+"gondola|Venezia,barca,canale,remo,gondoliere|transport|2",
+"arcobaleno|colori,pioggia,cielo,sole,sette|nature|1",
+"pupazzo di neve|neve,inverno,carota,freddo,fare|nature|1",
+"vulcano|lava,montagna,caldo,eruzione,Vesuvio|nature|2",
+"pompiere|fuoco,acqua,camion,rosso,emergenza|jobs|2",
+"astronauta|spazio,luna,razzo,stelle,NASA|jobs|2",
+"cellulare|telefono,chiamare,schermo,app,messaggio|tech|1",
+"videogioco|giocare,console,schermo,joystick,livello|tech|1",
+"password|segreto,computer,accesso,lettere,account|tech|2",
+"selfie|foto,telefono,se stessi,immagine,Instagram|tech|2"
+],
+"ca":[
+"professor|escola,classe,alumne,lliçó,aprendre|school|1",
+"llapis|escriure,bolígraf,dibuixar,goma,paper|school|1",
+"deures|casa,escola,mestre,exercici,tarda|school|1",
+"pati|escola,esbarjo,jugar,fora,nens|school|1",
+"biblioteca|llibres,llegir,silenci,préstec,prestatge|school|1",
+"motxilla|bossa,escola,portar,llibres,esquena|school|1",
+"horari|hores,classes,dilluns,assignatures,setmana|school|2",
+"menjador|menjar,migdia,escola,dinar,safata|school|2",
+"cuina|cuinar,habitació,menjar,nevera,forn|home|1",
+"dormitori|llit,dormir,habitació,nit,casa|home|1",
+"nevera|fred,cuina,menjar,llet,frigorífic|home|1",
+"sofà|seure,menjador,tele,còmode,butaca|home|1",
+"jardí|flors,herba,fora,casa,plantes|home|1",
+"escala|pujar,baixar,pis,graons,planta|home|2",
+"pizza|Itàlia,formatge,tomàquet,tros,rodona|food|1",
+"esmorzar|matí,menjar,cereals,primer,àpat|food|1",
+"xocolata|dolç,marró,cacau,rajola,menjar|food|1",
+"entrepà|pa,pernil,migdia,formatge,menjar|food|1",
+"maduixa|vermella,fruita,estiu,melmelada,nata|food|1",
+"pa amb tomàquet|pa,tomàquet,oli,Catalunya,sal|food|2",
+"calçots|ceba,Valls,salsa,romesco,brasa|food|2",
+"elefant|gran,gris,trompa,Àfrica,orelles|animals|1",
+"pingüí|ocell,fred,negre,blanc,gel|animals|1",
+"girafa|coll,llarg,alta,Àfrica,taques|animals|1",
+"aranya|potes,vuit,teranyina,insecte,por|animals|1",
+"conill|orelles,pastanaga,saltar,mascota,Pasqua|animals|1",
+"mussol|ocell,nit,ulls,òliba,Harry Potter|animals|2",
+"mà|dits,braç,cinc,agafar,saludar|body|1",
+"dents|boca,blanques,raspall,dentista,mossegar|body|1",
+"paraigua|pluja,mullat,obrir,temps,portar|clothes|1",
+"ulleres de sol|sol,ulls,estiu,fosques,portar|clothes|1",
+"vambes|sabates,esport,peus,córrer,portar|clothes|2",
+"futbol|pilota,gol,equip,peu,jugador|sport|1",
+"natació|aigua,piscina,mar,nedar,esport|sport|1",
+"àrbitre|futbol,xiulet,partit,regles,targeta|sport|2",
+"aniversari|pastís,espelmes,festa,regals,anys|leisure|1",
+"vacances|escola,estiu,viatjar,platja,descansar|leisure|1",
+"càmera|foto,imatge,mòbil,clic,fer|leisure|2",
+"malson|somni,dormir,dolent,nit,por|leisure|2",
+"Sant Jordi|rosa,llibre,drac,abril,Catalunya|leisure|2",
+"castellers|torre,persones,pujar,Catalunya,enxaneta|leisure|2",
+"hospital|metge,infermera,malalt,ambulància,curar|city|1",
+"supermercat|botiga,comprar,menjar,carro,diners|city|1",
+"fleca|pa,forner,barra,botiga,comprar|city|2",
+"veí|al costat,casa,viure,carrer,pis|city|2",
+"avió|volar,aeroport,cel,pilot,viatjar|transport|1",
+"bicicleta|bici,rodes,pedalar,dues,anar|transport|1",
+"arc de Sant Martí|colors,pluja,cel,sol,set|nature|1",
+"ninot de neu|neu,hivern,pastanaga,fred,fer|nature|1",
+"volcà|lava,muntanya,calent,erupció,foc|nature|2",
+"bomber|foc,aigua,camió,vermell,emergència|jobs|2",
+"astronauta|espai,lluna,coet,estrelles,NASA|jobs|2",
+"mòbil|telèfon,trucar,pantalla,aplicacions,missatge|tech|1",
+"videojoc|jugar,consola,pantalla,comandament,nivell|tech|1",
+"contrasenya|secret,ordinador,entrar,lletres,compte|tech|2",
+"selfie|foto,mòbil,un mateix,imatge,Instagram|tech|2"
+],
+"de":[
+"Lehrer|Schule,Klasse,Schüler,Unterricht,lernen|school|1",
+"Bleistift|schreiben,Kuli,zeichnen,Radiergummi,Papier|school|1",
+"Hausaufgaben|Haus,Schule,Lehrer,Übung,Abend|school|1",
+"Schulhof|Schule,Pause,spielen,draußen,Kinder|school|1",
+"Bibliothek|Bücher,lesen,leise,ausleihen,Regal|school|1",
+"Schultasche|Tasche,Schule,tragen,Bücher,Rücken|school|1",
+"Stundenplan|Stunden,Fächer,Montag,Schule,Woche|school|2",
+"Mensa|essen,Mittag,Schule,Essen,Tablett|school|2",
+"Küche|kochen,Zimmer,Essen,Kühlschrank,Ofen|home|1",
+"Schlafzimmer|Bett,schlafen,Zimmer,Nacht,Haus|home|1",
+"Kühlschrank|kalt,Küche,Essen,Milch,kühl|home|1",
+"Sofa|sitzen,Wohnzimmer,Fernseher,bequem,Couch|home|1",
+"Garten|Blumen,Gras,draußen,Haus,Pflanzen|home|1",
+"Treppe|hoch,runter,Stock,Stufen,steigen|home|2",
+"Pizza|Italien,Käse,Tomate,Stück,rund|food|1",
+"Frühstück|Morgen,essen,Müsli,erste,Mahlzeit|food|1",
+"Schokolade|süß,braun,Kakao,Tafel,essen|food|1",
+"Brötchen|Brot,Bäcker,Morgen,klein,Butter|food|1",
+"Erdbeere|rot,Obst,Sommer,Marmelade,Sahne|food|1",
+"Brezel|Bayern,Salz,Brot,Knoten,Oktoberfest|food|2",
+"Currywurst|Wurst,Berlin,Soße,Pommes,scharf|food|2",
+"Elefant|groß,grau,Rüssel,Afrika,Ohren|animals|1",
+"Pinguin|Vogel,kalt,schwarz,weiß,Eis|animals|1",
+"Giraffe|Hals,lang,groß,Afrika,Flecken|animals|1",
+"Spinne|Beine,acht,Netz,Insekt,Angst|animals|1",
+"Hase|Ohren,Karotte,springen,Ostern,Kaninchen|animals|1",
+"Eule|Vogel,Nacht,Augen,klug,Harry Potter|animals|2",
+"Hand|Finger,Arm,fünf,halten,winken|body|1",
+"Zähne|Mund,weiß,putzen,Zahnarzt,beißen|body|1",
+"Regenschirm|Regen,nass,aufmachen,Wetter,Schirm|clothes|1",
+"Sonnenbrille|Sonne,Augen,Sommer,dunkel,tragen|clothes|1",
+"Turnschuhe|Schuhe,Sport,Füße,laufen,tragen|clothes|2",
+"Fußball|Ball,Tor,Mannschaft,Fuß,Spieler|sport|1",
+"Schwimmbad|Wasser,schwimmen,Becken,Sommer,Badehose|sport|1",
+"Schiedsrichter|Fußball,Pfeife,Spiel,Regeln,Karte|sport|2",
+"Geburtstag|Kuchen,Kerzen,Party,Geschenke,Jahre|leisure|1",
+"Ferien|Schule,Sommer,Reise,Strand,Urlaub|leisure|1",
+"Kamera|Foto,Bild,Handy,klick,machen|leisure|2",
+"Albtraum|Traum,schlafen,schlecht,Nacht,Angst|leisure|2",
+"Weihnachtsmarkt|Weihnachten,Dezember,Glühwein,Stände,Lebkuchen|leisure|2",
+"Krankenhaus|Arzt,Krankenschwester,krank,Krankenwagen,helfen|city|1",
+"Supermarkt|Geschäft,kaufen,Essen,Einkaufswagen,Geld|city|1",
+"Bäckerei|Brot,Bäcker,Brötchen,Laden,kaufen|city|2",
+"Nachbar|nebenan,Haus,wohnen,Straße,Tür|city|2",
+"Flugzeug|fliegen,Flughafen,Himmel,Pilot,Reise|transport|1",
+"Fahrrad|Rad,Räder,fahren,treten,zwei|transport|1",
+"Regenbogen|Farben,Regen,Himmel,Sonne,sieben|nature|1",
+"Schneemann|Schnee,Winter,Karotte,kalt,bauen|nature|1",
+"Vulkan|Lava,Berg,heiß,Ausbruch,Feuer|nature|2",
+"Feuerwehrmann|Feuer,Wasser,Auto,rot,Notfall|jobs|2",
+"Astronaut|Weltall,Mond,Rakete,Sterne,NASA|jobs|2",
+"Handy|Telefon,anrufen,Bildschirm,Apps,Nachricht|tech|1",
+"Videospiel|spielen,Konsole,Bildschirm,Controller,Level|tech|1",
+"Passwort|geheim,Computer,einloggen,Buchstaben,Konto|tech|2",
+"Selfie|Foto,Handy,selbst,Bild,Instagram|tech|2"
+]
+}
+</script>
+
+<!-- =========== COUPS DE POUCE (structures pour décrire / pour deviner) =========== -->
+<script type="application/json" id="data-help">
+{
+"en":{"describe":["It's a thing you use to…","It's a place where…","It's an animal that…","It's someone who…","It's a kind of…","It's the opposite of…","You can find it in…","It looks like…","It sounds like…","You do it when…","It's big / small / round…","It starts with the letter…"],"guess":["Is it a…?","Is it a kind of…?","Can you say that again?","I've got it!","I give up!"]},
+"fr":{"describe":["C'est un objet qui sert à…","C'est un endroit où…","C'est un animal qui…","C'est une personne qui…","C'est une sorte de…","C'est le contraire de…","On le trouve dans…","Ça ressemble à…","Ça rime avec…","On le fait quand…","C'est grand / petit / rond…","Ça commence par la lettre…"],"guess":["Est-ce que c'est un… ?","C'est une sorte de… ?","Tu peux répéter ?","J'ai trouvé !","Je donne ma langue au chat !"]},
+"es":{"describe":["Es una cosa que se usa para…","Es un lugar donde…","Es un animal que…","Es una persona que…","Es un tipo de…","Es lo contrario de…","Se encuentra en…","Se parece a…","Rima con…","Lo haces cuando…","Es grande / pequeño / redondo…","Empieza por la letra…"],"guess":["¿Es un…?","¿Es un tipo de…?","¿Puedes repetir?","¡Ya lo tengo!","¡Me rindo!"]},
+"it":{"describe":["È una cosa che si usa per…","È un posto dove…","È un animale che…","È una persona che…","È un tipo di…","È il contrario di…","Si trova in…","Assomiglia a…","Fa rima con…","Lo fai quando…","È grande / piccolo / rotondo…","Comincia con la lettera…"],"guess":["È un…?","È un tipo di…?","Puoi ripetere?","Ce l'ho!","Mi arrendo!"]},
+"ca":{"describe":["És una cosa que serveix per…","És un lloc on…","És un animal que…","És una persona que…","És un tipus de…","És el contrari de…","Es troba a…","S'assembla a…","Rima amb…","Ho fas quan…","És gran / petit / rodó…","Comença per la lletra…"],"guess":["És un…?","És un tipus de…?","Ho pots repetir?","Ja ho tinc!","M'hi rendeixo!"]},
+"de":{"describe":["Das ist ein Ding, mit dem man…","Das ist ein Ort, wo…","Das ist ein Tier, das…","Das ist eine Person, die…","Das ist eine Art…","Das ist das Gegenteil von…","Man findet es in…","Es sieht aus wie…","Es reimt sich auf…","Man macht das, wenn…","Es ist groß / klein / rund…","Es beginnt mit dem Buchstaben…"],"guess":["Ist es ein…?","Ist es eine Art…?","Kannst du das wiederholen?","Ich hab's!","Ich gebe auf!"]}
+}
+</script>
+
+<!-- =========== INTERFACE : 6 LANGUES =========== -->
+<script type="application/json" id="data-i18n">
+{
+"fr":{
+"tagline":"Fais deviner le mot… sans jamais dire les mots interdits ! 🤐","play":"▶ Jouer","myCards":"🃏 Mes cartes","rules":"📖 Règles & conseils","uiLang":"Langue de l'interface",
+"newGame":"Nouvelle partie","gameLang":"Langue du jeu","level":"Niveau","easy":"⭐ Facile","hard":"⭐⭐ Défi","mixed":"🎲 Tout","easySub":"6e – 5e","hardSub":"4e – 3e","mixedSub":"mélangé",
+"themes":"Thèmes","themesHint":"Aucun thème choisi = tous les thèmes.","allThemes":"🌍 Tous",
+"teams":"Équipes","nTeams":"{n} équipes","teamName":"Nom de l'équipe","players":"Joueurs (facultatif) : Léa, Sam, Noah…","playersHint":"Avec les prénoms, l'appli désigne à tour de rôle qui fait deviner.",
+"gameRules":"Règles du jeu","duration":"⏱ Durée d'un tour","passes":"⏭ Passes par tour","rounds":"🔁 Tours par équipe","totalTurns":["{n} tour au total","{n} tours au total"],
+"penalty":"⛔ Mot interdit = −1 point","penaltySub":"Sinon, la carte est juste perdue","baseCards":"🃏 Cartes BROT2YOU","baseSub":["{n} carte intégrée","{n} cartes intégrées"],"customCards":"✏️ Mes cartes","customSub":["{n} carte en {lang}","{n} cartes en {lang}"],"foldersToUse":"Dossiers utilisés :","start":"▶ C'est parti !","nCards":["{n} carte","{n} cartes"],"min5":"Il faut au moins 5 cartes : élargis les thèmes, le niveau ou les dossiers.",
+"turnOf":"Tour {a} / {b}","turnWho":"C'est au tour de {name} de faire deviner !","chooseDescriber":"Choisissez qui fait deviner.<br>Les autres devinent !","watch":"👀 Équipe adverse : placez-vous derrière la tablette et surveillez les mots interdits !","infoLine":"Langue : {lang} · {t} s · {p}","unlimitedPasses":"passes illimitées","nPasses":["{n} passe","{n} passes"],"imReady":"Je suis prêt·e ! ▶","reshuffle":"Toutes les cartes sont sorties : on remélange ! 🔀",
+"forbiddenWords":"🚫 Mots interdits 🚫","hidden":"Carte cachée","tapShow":"Touche « Afficher » pour la voir","help":"💡 Coup de pouce","show":"👁 Afficher","hide":"🙈 Cacher","btnForbidden":"Interdit !","btnPass":"Passer","left":"reste {n}","btnFound":"Trouvé !","zeroPt":"0 pt","noPass":"Plus de passe pour ce tour !","flashPass":"PASSE",
+"helpDescribe":"🗣 Pour faire deviner","helpGuess":"🤔 Pour deviner","helpNote":"Le chrono continue pendant le coup de pouce !",
+"recapTitle":"Bilan du tour","recapCards":"📝 Les cartes du tour","recapHint":"Touche une carte pour corriger son résultat (arbitrage du prof 😉).","rOk":"✅ Trouvé","rTaboo":"⛔ Interdit","rPass":"⏭ Passé","rNone":"⏱ Temps écoulé","validate":"Valider le tour ✔",
+"gameOver":"Fin de la partie !","tie":"Égalité : {name}","wins":"{name} gagne !","nPoints":["{n} point","{n} points"],"fourth":"4e","stats":"📊 Statistiques","team":"Équipe","pts":"Pts","vocab":"📚 Le vocabulaire de la partie","vocabHint":"Vert : trouvé · Rouge : mot interdit · Jaune : passé. Idéal pour une trace écrite !","rematch":"🔁 Revanche","newSettings":"⚙️ Nouveaux réglages",
+"pause":"⏸ Pause","pauseText":"Le chrono est arrêté ({n} s restantes).","resume":"▶ Reprendre","endTurn":"⏱ Terminer ce tour","quitGame":"✕ Quitter la partie","quitTitle":"Quitter la partie ?","quitText":"Les scores de cette partie seront perdus.","quitOk":"Oui, quitter","cancel":"Annuler",
+"editCard":"✏️ Modifier la carte","newCard":"➕ Nouvelle carte","word":"Mot à faire deviner","forbidden35":"Mots interdits (3 à 5)","forbiddenN":"🚫 interdit {n}","theme":"Thème","folder":"Dossier","save":"💾 Enregistrer","add":"➕ Ajouter la carte","myCardsIn":"🃏 Mes cartes en {lang} ({n})","emptyCards":"Aucune carte ici pour l'instant. Astuce : fais créer les cartes par les élèves, c'est déjà un super exercice de lexique !","saveShare":"💾 Sauvegarder & partager","saveShareHint":"Exporte tes cartes et tes dossiers dans un fichier, pour les retrouver sur une autre tablette ou les partager avec un·e collègue.","export":"⬇ Tout exporter ({n})","import":"⬆ Importer","print":"🖨 Imprimer ({lang})","backs":"🖨 Dos de cartes","duplex":"Recto-verso : imprime les cartes, puis les dos sur l'autre face (9 par page).","builtIn":"Cartes BROT2YOU intégrées ({n})",
+"needWord":"Écris le mot à faire deviner.","need3":"Il faut au moins 3 mots interdits.","edited":"Carte modifiée ✔","added":"Carte ajoutée ✔","exists":"Cette carte existe déjà.","delTitle":"Supprimer cette carte ?","delText":"Elle disparaîtra de tes cartes.","delOk":"🗑 Supprimer","deleted":"Carte supprimée","exported":"Fichier exporté ⬇","nothingExport":"Aucune carte à exporter.","imported":["{n} carte importée ✔","{n} cartes importées ✔"],"noNew":"Aucune nouvelle carte trouvée.","badFile":"Fichier illisible : choisis un export ZIP IT!",
+"folders":"📁 Dossiers","allFolders":"Tout","noFolder":"Sans dossier","newFolder":"➕ Nouveau dossier","folderName":"Nom du dossier","folderPh":"ex. : 5e — Food unit","create":"Créer","rename":"✏️ Renommer","delFolder":"🗑 Supprimer","delFolderText":"Que faire des cartes du dossier « {name} » ?","keepCards":"Garder les cartes (sans dossier)","delCards":"Supprimer aussi les cartes","exportFolder":"⬇ Exporter","playFolder":"▶ Jouer avec ce dossier","folderCreated":"Dossier créé ✔","folderRenamed":"Dossier renommé ✔","folderDeleted":"Dossier supprimé","folderExists":"Ce dossier existe déjà.","needName":"Écris un nom.",
+"rulesGoalT":"🎯 Le but","rulesGoal":"Faire deviner un maximum de mots à ton équipe avant la fin du chrono… <b>sans jamais prononcer le mot lui-même ni les 5 mots interdits</b> !","howT":"🕹 Comment jouer","s1t":"Réglez la partie","s1":"Choisissez la langue, le niveau, les thèmes et formez 2 à 4 équipes.","s2t":"Un élève fait deviner","s2":"Il tient la tablette et décrit le mot à son équipe, dans la langue du jeu.","s3t":"Les adversaires surveillent","s3":"Une autre équipe regarde la carte par-dessus l'épaule. Un mot interdit ? Elle crie « Zip it! ».","s4t":"Quand le chrono sonne","s4":"On vérifie le bilan du tour (le prof peut corriger), puis on passe à l'équipe suivante.","ptsT":"🧮 Les points","pOk":"+1 point","pNo":"−1 point (option)","pPass":"0 point, nombre limité","ptsHint":"Interdit aussi : les gestes, les mimes, la traduction et le mot lui-même. Les rimes et les lettres sont autorisées (sauf règle maison !).","classT":"🍎 Et en classe ?",
+"tips":["🔥 <b>Échauffement</b> en début d'heure : 1 tour de 45 s par équipe pour réactiver le lexique.","✍️ <b>Création de cartes</b> : en fin de séquence, chaque groupe crée 5 cartes sur le thème étudié, puis on joue avec celles des autres.","📁 <b>Dossiers</b> : un dossier par séquence ou par classe, puis « Jouer avec ce dossier ».","🗣 <b>Coup de pouce</b> : les structures pour décrire sont dans le jeu, idéal pour les élèves qui bloquent.","🎚 <b>Différenciation</b> : niveau ⭐ en 6e-5e, ⭐⭐ en 4e-3e ; passes illimitées pour les groupes fragiles.","📚 <b>Trace écrite</b> : l'écran de fin liste tout le vocabulaire de la partie.","🖨 <b>Sans tablette</b> : imprimez les cartes et leurs dos, et jouez avec un sablier.","🌍 <b>6 langues de jeu et d'interface</b> : l'appli sert aussi aux collègues de LV2 et de français."],
+"footer":"ZIP IT! · appli gratuite by BROT2YOU · données enregistrées uniquement sur cet appareil",
+"langNames":{"en":"anglais","fr":"français","es":"espagnol","it":"italien","ca":"catalan","de":"allemand"},
+"themeNames":{"school":"École","home":"Maison","food":"Nourriture","animals":"Animaux","body":"Corps","clothes":"Vêtements & objets","sport":"Sport","leisure":"Loisirs & fêtes","city":"Ville & culture","transport":"Transports","nature":"Nature & météo","jobs":"Métiers","tech":"Numérique","other":"Mes thèmes"},
+"teamDefaults":["Les Pandas","Les Fusées","Les Licornes","Les Dragons"]
+},
+"en":{
+"tagline":"Get your team to guess the word… without ever saying the forbidden words! 🤐","play":"▶ Play","myCards":"🃏 My cards","rules":"📖 Rules & tips","uiLang":"Interface language",
+"newGame":"New game","gameLang":"Game language","level":"Level","easy":"⭐ Easy","hard":"⭐⭐ Challenge","mixed":"🎲 Mixed","easySub":"A1 – A2","hardSub":"A2 – B1","mixedSub":"all levels",
+"themes":"Topics","themesHint":"No topic selected = all topics.","allThemes":"🌍 All",
+"teams":"Teams","nTeams":"{n} teams","teamName":"Team name","players":"Players (optional): Léa, Sam, Noah…","playersHint":"With names, the app picks who describes, in turn.",
+"gameRules":"Game settings","duration":"⏱ Turn length","passes":"⏭ Passes per turn","rounds":"🔁 Turns per team","totalTurns":["{n} turn in total","{n} turns in total"],
+"penalty":"⛔ Forbidden word = −1 point","penaltySub":"Otherwise the card is just lost","baseCards":"🃏 BROT2YOU cards","baseSub":["{n} built-in card","{n} built-in cards"],"customCards":"✏️ My cards","customSub":["{n} card in {lang}","{n} cards in {lang}"],"foldersToUse":"Folders used:","start":"▶ Let's go!","nCards":["{n} card","{n} cards"],"min5":"You need at least 5 cards: widen the topics, level or folders.",
+"turnOf":"Turn {a} / {b}","turnWho":"It's {name}'s turn to describe!","chooseDescriber":"Choose who describes.<br>The others guess!","watch":"👀 Other team: stand behind the tablet and watch out for forbidden words!","infoLine":"Language: {lang} · {t} s · {p}","unlimitedPasses":"unlimited passes","nPasses":["{n} pass","{n} passes"],"imReady":"I'm ready! ▶","reshuffle":"All the cards have been played: reshuffling! 🔀",
+"forbiddenWords":"🚫 Forbidden words 🚫","hidden":"Card hidden","tapShow":"Tap “Show” to see it","help":"💡 Hints","show":"👁 Show","hide":"🙈 Hide","btnForbidden":"Forbidden!","btnPass":"Pass","left":"{n} left","btnFound":"Got it!","zeroPt":"0 pt","noPass":"No passes left this turn!","flashPass":"PASS",
+"helpDescribe":"🗣 To describe","helpGuess":"🤔 To guess","helpNote":"The timer keeps running while the hints are open!",
+"recapTitle":"Turn summary","recapCards":"📝 Cards this turn","recapHint":"Tap a card to change its result (teacher's call 😉).","rOk":"✅ Found","rTaboo":"⛔ Forbidden","rPass":"⏭ Passed","rNone":"⏱ Time's up","validate":"Confirm turn ✔",
+"gameOver":"Game over!","tie":"It's a tie: {name}","wins":"{name} win!","nPoints":["{n} point","{n} points"],"fourth":"4th","stats":"📊 Stats","team":"Team","pts":"Pts","vocab":"📚 Vocabulary from this game","vocabHint":"Green: found · Red: forbidden word · Yellow: passed. Great for a written record!","rematch":"🔁 Rematch","newSettings":"⚙️ New settings",
+"pause":"⏸ Pause","pauseText":"The timer is stopped ({n} s left).","resume":"▶ Resume","endTurn":"⏱ End this turn","quitGame":"✕ Quit the game","quitTitle":"Quit the game?","quitText":"The scores of this game will be lost.","quitOk":"Yes, quit","cancel":"Cancel",
+"editCard":"✏️ Edit card","newCard":"➕ New card","word":"Word to guess","forbidden35":"Forbidden words (3 to 5)","forbiddenN":"🚫 forbidden {n}","theme":"Topic","folder":"Folder","save":"💾 Save","add":"➕ Add card","myCardsIn":"🃏 My cards in {lang} ({n})","emptyCards":"No cards here yet. Tip: have your students create the cards, it's a great vocabulary exercise in itself!","saveShare":"💾 Save & share","saveShareHint":"Export your cards and folders to a file to use them on another tablet or share them with a colleague.","export":"⬇ Export all ({n})","import":"⬆ Import","print":"🖨 Print ({lang})","backs":"🖨 Card backs","duplex":"Double-sided: print the cards, then the backs on the other side (9 per page).","builtIn":"Built-in BROT2YOU cards ({n})",
+"needWord":"Write the word to guess.","need3":"You need at least 3 forbidden words.","edited":"Card updated ✔","added":"Card added ✔","exists":"This card already exists.","delTitle":"Delete this card?","delText":"It will be removed from your cards.","delOk":"🗑 Delete","deleted":"Card deleted","exported":"File exported ⬇","nothingExport":"No cards to export.","imported":["{n} card imported ✔","{n} cards imported ✔"],"noNew":"No new cards found.","badFile":"Unreadable file: choose a ZIP IT! export",
+"folders":"📁 Folders","allFolders":"All","noFolder":"No folder","newFolder":"➕ New folder","folderName":"Folder name","folderPh":"e.g. Year 8 — Food unit","create":"Create","rename":"✏️ Rename","delFolder":"🗑 Delete","delFolderText":"What should happen to the cards in the folder “{name}”?","keepCards":"Keep the cards (no folder)","delCards":"Delete the cards too","exportFolder":"⬇ Export","playFolder":"▶ Play with this folder","folderCreated":"Folder created ✔","folderRenamed":"Folder renamed ✔","folderDeleted":"Folder deleted","folderExists":"This folder already exists.","needName":"Type a name.",
+"rulesGoalT":"🎯 The goal","rulesGoal":"Get your team to guess as many words as possible before time runs out… <b>without ever saying the word itself or any of the 5 forbidden words</b>!","howT":"🕹 How to play","s1t":"Set up the game","s1":"Choose the language, the level and the topics, and make 2 to 4 teams.","s2t":"One student describes","s2":"They hold the tablet and describe the word to their team, in the game language.","s3t":"The other team watches","s3":"Another team looks at the card over their shoulder. A forbidden word? They shout “Zip it!”.","s4t":"When the timer rings","s4":"Check the turn summary (the teacher can fix results), then it's the next team's turn.","ptsT":"🧮 Points","pOk":"+1 point","pNo":"−1 point (optional)","pPass":"0 points, limited number","ptsHint":"Also not allowed: gestures, miming, translating and the word itself. Rhymes and letters are allowed (unless you make a house rule!).","classT":"🍎 In the classroom",
+"tips":["🔥 <b>Warm-up</b> at the start of the lesson: one 45-second turn per team to reactivate vocabulary.","✍️ <b>Card creation</b>: at the end of a unit, each group writes 5 cards on the topic, then plays with the other groups' cards.","📁 <b>Folders</b>: one folder per unit or per class, then “Play with this folder”.","🗣 <b>Hints</b>: the phrases for describing are built into the game, ideal for students who get stuck.","🎚 <b>Differentiation</b>: ⭐ level for beginners, ⭐⭐ for more confident students; unlimited passes for groups who need support.","📚 <b>Written record</b>: the end screen lists all the vocabulary from the game.","🖨 <b>No tablet?</b> Print the cards and their backs, and play with a sand timer.","🌍 <b>6 game and interface languages</b>: the app also works for colleagues teaching other languages."],
+"footer":"ZIP IT! · free app by BROT2YOU · data saved on this device only",
+"langNames":{"en":"English","fr":"French","es":"Spanish","it":"Italian","ca":"Catalan","de":"German"},
+"themeNames":{"school":"School","home":"Home","food":"Food","animals":"Animals","body":"Body","clothes":"Clothes & objects","sport":"Sport","leisure":"Free time & parties","city":"Town & culture","transport":"Transport","nature":"Nature & weather","jobs":"Jobs","tech":"Digital","other":"My topics"},
+"teamDefaults":["The Pandas","The Rockets","The Unicorns","The Dragons"]
+},
+"es":{
+"tagline":"Haz que tu equipo adivine la palabra… ¡sin decir nunca las palabras prohibidas! 🤐","play":"▶ Jugar","myCards":"🃏 Mis cartas","rules":"📖 Reglas y consejos","uiLang":"Idioma de la interfaz",
+"newGame":"Nueva partida","gameLang":"Idioma del juego","level":"Nivel","easy":"⭐ Fácil","hard":"⭐⭐ Reto","mixed":"🎲 Todo","easySub":"A1 – A2","hardSub":"A2 – B1","mixedSub":"mezclado",
+"themes":"Temas","themesHint":"Ningún tema elegido = todos los temas.","allThemes":"🌍 Todos",
+"teams":"Equipos","nTeams":"{n} equipos","teamName":"Nombre del equipo","players":"Jugadores (opcional): Léa, Sam, Noah…","playersHint":"Con los nombres, la app elige por turnos quién hace adivinar.",
+"gameRules":"Reglas del juego","duration":"⏱ Duración de un turno","passes":"⏭ Pases por turno","rounds":"🔁 Turnos por equipo","totalTurns":["{n} turno en total","{n} turnos en total"],
+"penalty":"⛔ Palabra prohibida = −1 punto","penaltySub":"Si no, la carta solo se pierde","baseCards":"🃏 Cartas BROT2YOU","baseSub":["{n} carta incluida","{n} cartas incluidas"],"customCards":"✏️ Mis cartas","customSub":["{n} carta en {lang}","{n} cartas en {lang}"],"foldersToUse":"Carpetas usadas:","start":"▶ ¡Vamos!","nCards":["{n} carta","{n} cartas"],"min5":"Se necesitan al menos 5 cartas: amplía los temas, el nivel o las carpetas.",
+"turnOf":"Turno {a} / {b}","turnWho":"¡Le toca a {name} hacer adivinar!","chooseDescriber":"Elegid quién hace adivinar.<br>¡Los demás adivinan!","watch":"👀 Equipo rival: poneos detrás de la tableta y vigilad las palabras prohibidas.","infoLine":"Idioma: {lang} · {t} s · {p}","unlimitedPasses":"pases ilimitados","nPasses":["{n} pase","{n} pases"],"imReady":"¡Estoy listo/a! ▶","reshuffle":"Ya salieron todas las cartas: ¡barajamos de nuevo! 🔀",
+"forbiddenWords":"🚫 Palabras prohibidas 🚫","hidden":"Carta oculta","tapShow":"Toca «Mostrar» para verla","help":"💡 Ayuda","show":"👁 Mostrar","hide":"🙈 Ocultar","btnForbidden":"¡Prohibido!","btnPass":"Pasar","left":"quedan {n}","btnFound":"¡Acertado!","zeroPt":"0 pt","noPass":"¡No quedan pases en este turno!","flashPass":"PASA",
+"helpDescribe":"🗣 Para hacer adivinar","helpGuess":"🤔 Para adivinar","helpNote":"¡El cronómetro sigue mientras miras la ayuda!",
+"recapTitle":"Resumen del turno","recapCards":"📝 Las cartas del turno","recapHint":"Toca una carta para corregir su resultado (decide el profe 😉).","rOk":"✅ Acertada","rTaboo":"⛔ Prohibida","rPass":"⏭ Pasada","rNone":"⏱ Tiempo agotado","validate":"Validar el turno ✔",
+"gameOver":"¡Fin de la partida!","tie":"Empate: {name}","wins":"¡Gana {name}!","nPoints":["{n} punto","{n} puntos"],"fourth":"4.º","stats":"📊 Estadísticas","team":"Equipo","pts":"Pts","vocab":"📚 El vocabulario de la partida","vocabHint":"Verde: acertada · Rojo: palabra prohibida · Amarillo: pasada. ¡Ideal para tomar apuntes!","rematch":"🔁 Revancha","newSettings":"⚙️ Nuevos ajustes",
+"pause":"⏸ Pausa","pauseText":"El cronómetro está parado (quedan {n} s).","resume":"▶ Seguir","endTurn":"⏱ Terminar este turno","quitGame":"✕ Salir de la partida","quitTitle":"¿Salir de la partida?","quitText":"Se perderán las puntuaciones de esta partida.","quitOk":"Sí, salir","cancel":"Cancelar",
+"editCard":"✏️ Editar la carta","newCard":"➕ Nueva carta","word":"Palabra para adivinar","forbidden35":"Palabras prohibidas (de 3 a 5)","forbiddenN":"🚫 prohibida {n}","theme":"Tema","folder":"Carpeta","save":"💾 Guardar","add":"➕ Añadir la carta","myCardsIn":"🃏 Mis cartas en {lang} ({n})","emptyCards":"Todavía no hay cartas aquí. Consejo: pide a los alumnos que creen las cartas, ¡ya es un gran ejercicio de vocabulario!","saveShare":"💾 Guardar y compartir","saveShareHint":"Exporta tus cartas y carpetas en un archivo para usarlas en otra tableta o compartirlas con un/a colega.","export":"⬇ Exportar todo ({n})","import":"⬆ Importar","print":"🖨 Imprimir ({lang})","backs":"🖨 Reversos","duplex":"A doble cara: imprime las cartas y luego los reversos por detrás (9 por página).","builtIn":"Cartas BROT2YOU incluidas ({n})",
+"needWord":"Escribe la palabra para adivinar.","need3":"Se necesitan al menos 3 palabras prohibidas.","edited":"Carta modificada ✔","added":"Carta añadida ✔","exists":"Esta carta ya existe.","delTitle":"¿Borrar esta carta?","delText":"Desaparecerá de tus cartas.","delOk":"🗑 Borrar","deleted":"Carta borrada","exported":"Archivo exportado ⬇","nothingExport":"No hay cartas para exportar.","imported":["{n} carta importada ✔","{n} cartas importadas ✔"],"noNew":"No se encontró ninguna carta nueva.","badFile":"Archivo ilegible: elige una exportación de ZIP IT!",
+"folders":"📁 Carpetas","allFolders":"Todo","noFolder":"Sin carpeta","newFolder":"➕ Nueva carpeta","folderName":"Nombre de la carpeta","folderPh":"p. ej.: 2.º ESO — Food unit","create":"Crear","rename":"✏️ Renombrar","delFolder":"🗑 Borrar","delFolderText":"¿Qué hacemos con las cartas de la carpeta «{name}»?","keepCards":"Conservar las cartas (sin carpeta)","delCards":"Borrar también las cartas","exportFolder":"⬇ Exportar","playFolder":"▶ Jugar con esta carpeta","folderCreated":"Carpeta creada ✔","folderRenamed":"Carpeta renombrada ✔","folderDeleted":"Carpeta borrada","folderExists":"Esta carpeta ya existe.","needName":"Escribe un nombre.",
+"rulesGoalT":"🎯 El objetivo","rulesGoal":"Hacer que tu equipo adivine el máximo de palabras antes de que acabe el tiempo… <b>sin decir nunca la palabra ni las 5 palabras prohibidas</b>.","howT":"🕹 Cómo jugar","s1t":"Preparad la partida","s1":"Elegid el idioma, el nivel y los temas, y formad de 2 a 4 equipos.","s2t":"Un alumno hace adivinar","s2":"Sostiene la tableta y describe la palabra a su equipo, en el idioma del juego.","s3t":"Los rivales vigilan","s3":"Otro equipo mira la carta por encima del hombro. ¿Una palabra prohibida? Gritan «Zip it!».","s4t":"Cuando suena el cronómetro","s4":"Se revisa el resumen del turno (el profe puede corregir) y le toca al siguiente equipo.","ptsT":"🧮 Los puntos","pOk":"+1 punto","pNo":"−1 punto (opción)","pPass":"0 puntos, número limitado","ptsHint":"También está prohibido: los gestos, la mímica, la traducción y la propia palabra. Las rimas y las letras se permiten (¡salvo regla de la casa!).","classT":"🍎 ¿Y en clase?",
+"tips":["🔥 <b>Calentamiento</b> al empezar la clase: un turno de 45 s por equipo para reactivar el vocabulario.","✍️ <b>Creación de cartas</b>: al final de la unidad, cada grupo crea 5 cartas sobre el tema y se juega con las de los demás.","📁 <b>Carpetas</b>: una carpeta por unidad o por grupo, y luego «Jugar con esta carpeta».","🗣 <b>Ayuda</b>: las estructuras para describir están en el juego, ideal para quien se bloquea.","🎚 <b>Diferenciación</b>: nivel ⭐ para principiantes, ⭐⭐ para los más avanzados; pases ilimitados para los grupos que lo necesiten.","📚 <b>Apuntes</b>: la pantalla final recoge todo el vocabulario de la partida.","🖨 <b>Sin tableta</b>: imprimid las cartas y sus reversos y jugad con un reloj de arena.","🌍 <b>6 idiomas de juego y de interfaz</b>: la app también sirve a los colegas de otras lenguas."],
+"footer":"ZIP IT! · app gratuita by BROT2YOU · datos guardados solo en este dispositivo",
+"langNames":{"en":"inglés","fr":"francés","es":"español","it":"italiano","ca":"catalán","de":"alemán"},
+"themeNames":{"school":"Escuela","home":"Casa","food":"Comida","animals":"Animales","body":"Cuerpo","clothes":"Ropa y objetos","sport":"Deporte","leisure":"Ocio y fiestas","city":"Ciudad y cultura","transport":"Transportes","nature":"Naturaleza y tiempo","jobs":"Profesiones","tech":"Mundo digital","other":"Mis temas"},
+"teamDefaults":["Los Pandas","Los Cohetes","Los Unicornios","Los Dragones"]
+},
+"it":{
+"tagline":"Fai indovinare la parola… senza mai dire le parole vietate! 🤐","play":"▶ Gioca","myCards":"🃏 Le mie carte","rules":"📖 Regole e consigli","uiLang":"Lingua dell'interfaccia",
+"newGame":"Nuova partita","gameLang":"Lingua del gioco","level":"Livello","easy":"⭐ Facile","hard":"⭐⭐ Sfida","mixed":"🎲 Tutto","easySub":"A1 – A2","hardSub":"A2 – B1","mixedSub":"misto",
+"themes":"Temi","themesHint":"Nessun tema scelto = tutti i temi.","allThemes":"🌍 Tutti",
+"teams":"Squadre","nTeams":"{n} squadre","teamName":"Nome della squadra","players":"Giocatori (facoltativo): Léa, Sam, Noah…","playersHint":"Con i nomi, l'app sceglie a turno chi fa indovinare.",
+"gameRules":"Regole del gioco","duration":"⏱ Durata di un turno","passes":"⏭ Passi per turno","rounds":"🔁 Turni per squadra","totalTurns":["{n} turno in totale","{n} turni in totale"],
+"penalty":"⛔ Parola vietata = −1 punto","penaltySub":"Altrimenti la carta è solo persa","baseCards":"🃏 Carte BROT2YOU","baseSub":["{n} carta inclusa","{n} carte incluse"],"customCards":"✏️ Le mie carte","customSub":["{n} carta in {lang}","{n} carte in {lang}"],"foldersToUse":"Cartelle usate:","start":"▶ Si parte!","nCards":["{n} carta","{n} carte"],"min5":"Servono almeno 5 carte: allarga i temi, il livello o le cartelle.",
+"turnOf":"Turno {a} / {b}","turnWho":"Tocca a {name} far indovinare!","chooseDescriber":"Scegliete chi fa indovinare.<br>Gli altri indovinano!","watch":"👀 Squadra avversaria: mettetevi dietro il tablet e controllate le parole vietate!","infoLine":"Lingua: {lang} · {t} s · {p}","unlimitedPasses":"passi illimitati","nPasses":["{n} passo","{n} passi"],"imReady":"Sono pronto/a! ▶","reshuffle":"Tutte le carte sono uscite: rimescoliamo! 🔀",
+"forbiddenWords":"🚫 Parole vietate 🚫","hidden":"Carta nascosta","tapShow":"Tocca «Mostra» per vederla","help":"💡 Aiutino","show":"👁 Mostra","hide":"🙈 Nascondi","btnForbidden":"Vietato!","btnPass":"Passo","left":"ne restano {n}","btnFound":"Indovinato!","zeroPt":"0 pt","noPass":"Niente più passi per questo turno!","flashPass":"PASSO",
+"helpDescribe":"🗣 Per far indovinare","helpGuess":"🤔 Per indovinare","helpNote":"Il cronometro continua mentre guardi l'aiutino!",
+"recapTitle":"Bilancio del turno","recapCards":"📝 Le carte del turno","recapHint":"Tocca una carta per correggere il risultato (decide il prof 😉).","rOk":"✅ Indovinata","rTaboo":"⛔ Vietata","rPass":"⏭ Passata","rNone":"⏱ Tempo scaduto","validate":"Conferma il turno ✔",
+"gameOver":"Fine della partita!","tie":"Pareggio: {name}","wins":"Vince {name}!","nPoints":["{n} punto","{n} punti"],"fourth":"4°","stats":"📊 Statistiche","team":"Squadra","pts":"Pt","vocab":"📚 Il lessico della partita","vocabHint":"Verde: indovinata · Rosso: parola vietata · Giallo: passata. Perfetto per prendere appunti!","rematch":"🔁 Rivincita","newSettings":"⚙️ Nuove impostazioni",
+"pause":"⏸ Pausa","pauseText":"Il cronometro è fermo (restano {n} s).","resume":"▶ Riprendi","endTurn":"⏱ Finisci questo turno","quitGame":"✕ Esci dalla partita","quitTitle":"Uscire dalla partita?","quitText":"I punteggi di questa partita andranno persi.","quitOk":"Sì, esci","cancel":"Annulla",
+"editCard":"✏️ Modifica la carta","newCard":"➕ Nuova carta","word":"Parola da indovinare","forbidden35":"Parole vietate (da 3 a 5)","forbiddenN":"🚫 vietata {n}","theme":"Tema","folder":"Cartella","save":"💾 Salva","add":"➕ Aggiungi la carta","myCardsIn":"🃏 Le mie carte in {lang} ({n})","emptyCards":"Ancora nessuna carta qui. Consiglio: fai creare le carte agli alunni, è già un ottimo esercizio di lessico!","saveShare":"💾 Salva e condividi","saveShareHint":"Esporta le carte e le cartelle in un file per usarle su un altro tablet o condividerle con un/una collega.","export":"⬇ Esporta tutto ({n})","import":"⬆ Importa","print":"🖨 Stampa ({lang})","backs":"🖨 Retri delle carte","duplex":"Fronte-retro: stampa le carte, poi i retri sull'altro lato (9 per pagina).","builtIn":"Carte BROT2YOU incluse ({n})",
+"needWord":"Scrivi la parola da indovinare.","need3":"Servono almeno 3 parole vietate.","edited":"Carta modificata ✔","added":"Carta aggiunta ✔","exists":"Questa carta esiste già.","delTitle":"Eliminare questa carta?","delText":"Sparirà dalle tue carte.","delOk":"🗑 Elimina","deleted":"Carta eliminata","exported":"File esportato ⬇","nothingExport":"Nessuna carta da esportare.","imported":["{n} carta importata ✔","{n} carte importate ✔"],"noNew":"Nessuna nuova carta trovata.","badFile":"File illeggibile: scegli un'esportazione di ZIP IT!",
+"folders":"📁 Cartelle","allFolders":"Tutto","noFolder":"Senza cartella","newFolder":"➕ Nuova cartella","folderName":"Nome della cartella","folderPh":"es.: 2ª media — Food unit","create":"Crea","rename":"✏️ Rinomina","delFolder":"🗑 Elimina","delFolderText":"Cosa fare con le carte della cartella «{name}»?","keepCards":"Tenere le carte (senza cartella)","delCards":"Eliminare anche le carte","exportFolder":"⬇ Esporta","playFolder":"▶ Gioca con questa cartella","folderCreated":"Cartella creata ✔","folderRenamed":"Cartella rinominata ✔","folderDeleted":"Cartella eliminata","folderExists":"Questa cartella esiste già.","needName":"Scrivi un nome.",
+"rulesGoalT":"🎯 Lo scopo","rulesGoal":"Far indovinare alla tua squadra il maggior numero di parole prima che scada il tempo… <b>senza mai dire la parola stessa né le 5 parole vietate</b>!","howT":"🕹 Come si gioca","s1t":"Preparate la partita","s1":"Scegliete la lingua, il livello e i temi, e formate da 2 a 4 squadre.","s2t":"Un alunno fa indovinare","s2":"Tiene il tablet e descrive la parola alla sua squadra, nella lingua del gioco.","s3t":"Gli avversari controllano","s3":"Un'altra squadra guarda la carta da dietro le spalle. Una parola vietata? Gridano «Zip it!».","s4t":"Quando suona il cronometro","s4":"Si controlla il bilancio del turno (il prof può correggere), poi tocca alla squadra successiva.","ptsT":"🧮 I punti","pOk":"+1 punto","pNo":"−1 punto (opzione)","pPass":"0 punti, numero limitato","ptsHint":"Vietati anche: i gesti, il mimo, la traduzione e la parola stessa. Rime e lettere sono permesse (salvo regola della casa!).","classT":"🍎 E in classe?",
+"tips":["🔥 <b>Riscaldamento</b> a inizio lezione: un turno di 45 s per squadra per riattivare il lessico.","✍️ <b>Creazione di carte</b>: a fine unità, ogni gruppo crea 5 carte sul tema studiato e si gioca con quelle degli altri.","📁 <b>Cartelle</b>: una cartella per unità o per classe, poi «Gioca con questa cartella».","🗣 <b>Aiutino</b>: le strutture per descrivere sono nel gioco, ideale per chi si blocca.","🎚 <b>Differenziazione</b>: livello ⭐ per i principianti, ⭐⭐ per i più sicuri; passi illimitati per i gruppi in difficoltà.","📚 <b>Appunti</b>: la schermata finale elenca tutto il lessico della partita.","🖨 <b>Senza tablet</b>: stampate le carte e i retri e giocate con una clessidra.","🌍 <b>6 lingue di gioco e di interfaccia</b>: l'app serve anche ai colleghi di altre lingue."],
+"footer":"ZIP IT! · app gratuita by BROT2YOU · dati salvati solo su questo dispositivo",
+"langNames":{"en":"inglese","fr":"francese","es":"spagnolo","it":"italiano","ca":"catalano","de":"tedesco"},
+"themeNames":{"school":"Scuola","home":"Casa","food":"Cibo","animals":"Animali","body":"Corpo","clothes":"Vestiti e oggetti","sport":"Sport","leisure":"Tempo libero e feste","city":"Città e cultura","transport":"Trasporti","nature":"Natura e meteo","jobs":"Mestieri","tech":"Digitale","other":"I miei temi"},
+"teamDefaults":["I Panda","I Razzi","Gli Unicorni","I Draghi"]
+},
+"ca":{
+"tagline":"Fes endevinar la paraula… sense dir mai les paraules prohibides! 🤐","play":"▶ Jugar","myCards":"🃏 Les meves cartes","rules":"📖 Regles i consells","uiLang":"Llengua de la interfície",
+"newGame":"Nova partida","gameLang":"Llengua del joc","level":"Nivell","easy":"⭐ Fàcil","hard":"⭐⭐ Repte","mixed":"🎲 Tot","easySub":"A1 – A2","hardSub":"A2 – B1","mixedSub":"barrejat",
+"themes":"Temes","themesHint":"Cap tema triat = tots els temes.","allThemes":"🌍 Tots",
+"teams":"Equips","nTeams":"{n} equips","teamName":"Nom de l'equip","players":"Jugadors (opcional): Léa, Sam, Noah…","playersHint":"Amb els noms, l'app tria per torns qui fa endevinar.",
+"gameRules":"Regles del joc","duration":"⏱ Durada d'un torn","passes":"⏭ Passades per torn","rounds":"🔁 Torns per equip","totalTurns":["{n} torn en total","{n} torns en total"],
+"penalty":"⛔ Paraula prohibida = −1 punt","penaltySub":"Si no, la carta només es perd","baseCards":"🃏 Cartes BROT2YOU","baseSub":["{n} carta inclosa","{n} cartes incloses"],"customCards":"✏️ Les meves cartes","customSub":["{n} carta en {lang}","{n} cartes en {lang}"],"foldersToUse":"Carpetes utilitzades:","start":"▶ Som-hi!","nCards":["{n} carta","{n} cartes"],"min5":"Calen almenys 5 cartes: amplia els temes, el nivell o les carpetes.",
+"turnOf":"Torn {a} / {b}","turnWho":"Li toca a {name} fer endevinar!","chooseDescriber":"Trieu qui fa endevinar.<br>Els altres endevinen!","watch":"👀 Equip rival: poseu-vos darrere la tauleta i vigileu les paraules prohibides!","infoLine":"Llengua: {lang} · {t} s · {p}","unlimitedPasses":"passades il·limitades","nPasses":["{n} passada","{n} passades"],"imReady":"Estic a punt! ▶","reshuffle":"Ja han sortit totes les cartes: tornem a barrejar! 🔀",
+"forbiddenWords":"🚫 Paraules prohibides 🚫","hidden":"Carta amagada","tapShow":"Toca «Mostrar» per veure-la","help":"💡 Ajuda","show":"👁 Mostrar","hide":"🙈 Amagar","btnForbidden":"Prohibit!","btnPass":"Passar","left":"en queden {n}","btnFound":"Endevinat!","zeroPt":"0 pt","noPass":"No queden passades en aquest torn!","flashPass":"PASSA",
+"helpDescribe":"🗣 Per fer endevinar","helpGuess":"🤔 Per endevinar","helpNote":"El cronòmetre continua mentre mires l'ajuda!",
+"recapTitle":"Balanç del torn","recapCards":"📝 Les cartes del torn","recapHint":"Toca una carta per corregir-ne el resultat (decideix el profe 😉).","rOk":"✅ Endevinada","rTaboo":"⛔ Prohibida","rPass":"⏭ Passada","rNone":"⏱ Temps esgotat","validate":"Validar el torn ✔",
+"gameOver":"Fi de la partida!","tie":"Empat: {name}","wins":"Guanya {name}!","nPoints":["{n} punt","{n} punts"],"fourth":"4t","stats":"📊 Estadístiques","team":"Equip","pts":"Pts","vocab":"📚 El vocabulari de la partida","vocabHint":"Verd: endevinada · Vermell: paraula prohibida · Groc: passada. Ideal per prendre apunts!","rematch":"🔁 Revenja","newSettings":"⚙️ Nous ajustos",
+"pause":"⏸ Pausa","pauseText":"El cronòmetre està aturat (en queden {n} s).","resume":"▶ Continuar","endTurn":"⏱ Acabar aquest torn","quitGame":"✕ Sortir de la partida","quitTitle":"Sortir de la partida?","quitText":"Es perdran les puntuacions d'aquesta partida.","quitOk":"Sí, sortir","cancel":"Cancel·lar",
+"editCard":"✏️ Modificar la carta","newCard":"➕ Nova carta","word":"Paraula per endevinar","forbidden35":"Paraules prohibides (de 3 a 5)","forbiddenN":"🚫 prohibida {n}","theme":"Tema","folder":"Carpeta","save":"💾 Desar","add":"➕ Afegir la carta","myCardsIn":"🃏 Les meves cartes en {lang} ({n})","emptyCards":"Encara no hi ha cap carta aquí. Consell: fes que els alumnes creïn les cartes, ja és un gran exercici de vocabulari!","saveShare":"💾 Desar i compartir","saveShareHint":"Exporta les cartes i les carpetes en un fitxer per fer-les servir en una altra tauleta o compartir-les amb un/a col·lega.","export":"⬇ Exportar-ho tot ({n})","import":"⬆ Importar","print":"🖨 Imprimir ({lang})","backs":"🖨 Revers de les cartes","duplex":"A doble cara: imprimeix les cartes i després els revers a l'altra cara (9 per pàgina).","builtIn":"Cartes BROT2YOU incloses ({n})",
+"needWord":"Escriu la paraula per endevinar.","need3":"Calen almenys 3 paraules prohibides.","edited":"Carta modificada ✔","added":"Carta afegida ✔","exists":"Aquesta carta ja existeix.","delTitle":"Esborrar aquesta carta?","delText":"Desapareixerà de les teves cartes.","delOk":"🗑 Esborrar","deleted":"Carta esborrada","exported":"Fitxer exportat ⬇","nothingExport":"No hi ha cartes per exportar.","imported":["{n} carta importada ✔","{n} cartes importades ✔"],"noNew":"No s'ha trobat cap carta nova.","badFile":"Fitxer il·legible: tria una exportació de ZIP IT!",
+"folders":"📁 Carpetes","allFolders":"Tot","noFolder":"Sense carpeta","newFolder":"➕ Nova carpeta","folderName":"Nom de la carpeta","folderPh":"p. ex.: 2n ESO — Food unit","create":"Crear","rename":"✏️ Canviar el nom","delFolder":"🗑 Esborrar","delFolderText":"Què fem amb les cartes de la carpeta «{name}»?","keepCards":"Conservar les cartes (sense carpeta)","delCards":"Esborrar també les cartes","exportFolder":"⬇ Exportar","playFolder":"▶ Jugar amb aquesta carpeta","folderCreated":"Carpeta creada ✔","folderRenamed":"Nom de la carpeta canviat ✔","folderDeleted":"Carpeta esborrada","folderExists":"Aquesta carpeta ja existeix.","needName":"Escriu un nom.",
+"rulesGoalT":"🎯 L'objectiu","rulesGoal":"Fer que el teu equip endevini el màxim de paraules abans que s'acabi el temps… <b>sense dir mai la paraula ni les 5 paraules prohibides</b>!","howT":"🕹 Com es juga","s1t":"Prepareu la partida","s1":"Trieu la llengua, el nivell i els temes, i feu de 2 a 4 equips.","s2t":"Un alumne fa endevinar","s2":"Té la tauleta i descriu la paraula al seu equip, en la llengua del joc.","s3t":"Els rivals vigilen","s3":"Un altre equip mira la carta per sobre de l'espatlla. Una paraula prohibida? Criden «Zip it!».","s4t":"Quan sona el cronòmetre","s4":"Es revisa el balanç del torn (el profe pot corregir) i li toca al següent equip.","ptsT":"🧮 Els punts","pOk":"+1 punt","pNo":"−1 punt (opció)","pPass":"0 punts, nombre limitat","ptsHint":"També està prohibit: els gestos, la mímica, la traducció i la mateixa paraula. Les rimes i les lletres estan permeses (llevat de regla de la casa!).","classT":"🍎 I a classe?",
+"tips":["🔥 <b>Escalfament</b> a l'inici de la classe: un torn de 45 s per equip per reactivar el vocabulari.","✍️ <b>Creació de cartes</b>: al final de la unitat, cada grup crea 5 cartes sobre el tema i es juga amb les dels altres.","📁 <b>Carpetes</b>: una carpeta per unitat o per grup, i després «Jugar amb aquesta carpeta».","🗣 <b>Ajuda</b>: les estructures per descriure són dins del joc, ideal per a qui s'encalla.","🎚 <b>Diferenciació</b>: nivell ⭐ per als principiants, ⭐⭐ per als més avançats; passades il·limitades per als grups que ho necessitin.","📚 <b>Apunts</b>: la pantalla final recull tot el vocabulari de la partida.","🖨 <b>Sense tauleta</b>: imprimiu les cartes i els revers i jugueu amb un rellotge de sorra.","🌍 <b>6 llengües de joc i d'interfície</b>: l'app també serveix als col·legues d'altres llengües."],
+"footer":"ZIP IT! · app gratuïta by BROT2YOU · dades desades només en aquest dispositiu",
+"langNames":{"en":"anglès","fr":"francès","es":"castellà","it":"italià","ca":"català","de":"alemany"},
+"themeNames":{"school":"Escola","home":"Casa","food":"Menjar","animals":"Animals","body":"Cos","clothes":"Roba i objectes","sport":"Esport","leisure":"Lleure i festes","city":"Ciutat i cultura","transport":"Transports","nature":"Natura i temps","jobs":"Oficis","tech":"Món digital","other":"Els meus temes"},
+"teamDefaults":["Els Pandes","Els Coets","Els Unicorns","Els Dracs"]
+},
+"de":{
+"tagline":"Lass dein Team das Wort erraten… ohne die verbotenen Wörter zu sagen! 🤐","play":"▶ Spielen","myCards":"🃏 Meine Karten","rules":"📖 Regeln & Tipps","uiLang":"Sprache der Oberfläche",
+"newGame":"Neues Spiel","gameLang":"Spielsprache","level":"Niveau","easy":"⭐ Leicht","hard":"⭐⭐ Profi","mixed":"🎲 Alles","easySub":"A1 – A2","hardSub":"A2 – B1","mixedSub":"gemischt",
+"themes":"Themen","themesHint":"Kein Thema gewählt = alle Themen.","allThemes":"🌍 Alle",
+"teams":"Teams","nTeams":"{n} Teams","teamName":"Teamname","players":"Spieler (optional): Léa, Sam, Noah…","playersHint":"Mit Namen bestimmt die App reihum, wer erklärt.",
+"gameRules":"Spielregeln","duration":"⏱ Dauer einer Runde","passes":"⏭ Pässe pro Runde","rounds":"🔁 Runden pro Team","totalTurns":["{n} Runde insgesamt","{n} Runden insgesamt"],
+"penalty":"⛔ Verbotenes Wort = −1 Punkt","penaltySub":"Sonst ist die Karte nur verloren","baseCards":"🃏 BROT2YOU-Karten","baseSub":["{n} eingebaute Karte","{n} eingebaute Karten"],"customCards":"✏️ Meine Karten","customSub":["{n} Karte auf {lang}","{n} Karten auf {lang}"],"foldersToUse":"Verwendete Ordner:","start":"▶ Los geht's!","nCards":["{n} Karte","{n} Karten"],"min5":"Du brauchst mindestens 5 Karten: Wähle mehr Themen, ein anderes Niveau oder mehr Ordner.",
+"turnOf":"Runde {a} / {b}","turnWho":"{name} ist dran und erklärt!","chooseDescriber":"Wählt aus, wer erklärt.<br>Die anderen raten!","watch":"👀 Gegnerteam: Stellt euch hinter das Tablet und passt auf die verbotenen Wörter auf!","infoLine":"Sprache: {lang} · {t} s · {p}","unlimitedPasses":"unbegrenzte Pässe","nPasses":["{n} Pass","{n} Pässe"],"imReady":"Ich bin bereit! ▶","reshuffle":"Alle Karten wurden gespielt: Es wird neu gemischt! 🔀",
+"forbiddenWords":"🚫 Verbotene Wörter 🚫","hidden":"Karte verdeckt","tapShow":"Tippe auf „Zeigen“, um sie zu sehen","help":"💡 Hilfe","show":"👁 Zeigen","hide":"🙈 Verdecken","btnForbidden":"Verboten!","btnPass":"Passen","left":"noch {n}","btnFound":"Erraten!","zeroPt":"0 P.","noPass":"Keine Pässe mehr in dieser Runde!","flashPass":"PASS",
+"helpDescribe":"🗣 Zum Erklären","helpGuess":"🤔 Zum Raten","helpNote":"Die Zeit läuft weiter, während die Hilfe offen ist!",
+"recapTitle":"Rundenbilanz","recapCards":"📝 Die Karten der Runde","recapHint":"Tippe auf eine Karte, um ihr Ergebnis zu ändern (die Lehrkraft entscheidet 😉).","rOk":"✅ Erraten","rTaboo":"⛔ Verboten","rPass":"⏭ Gepasst","rNone":"⏱ Zeit abgelaufen","validate":"Runde bestätigen ✔",
+"gameOver":"Spielende!","tie":"Unentschieden: {name}","wins":"{name} gewinnt!","nPoints":["{n} Punkt","{n} Punkte"],"fourth":"4.","stats":"📊 Statistik","team":"Team","pts":"Pkt.","vocab":"📚 Der Wortschatz des Spiels","vocabHint":"Grün: erraten · Rot: verbotenes Wort · Gelb: gepasst. Ideal für einen Hefteintrag!","rematch":"🔁 Revanche","newSettings":"⚙️ Neue Einstellungen",
+"pause":"⏸ Pause","pauseText":"Die Zeit ist angehalten (noch {n} s).","resume":"▶ Weiter","endTurn":"⏱ Diese Runde beenden","quitGame":"✕ Spiel verlassen","quitTitle":"Spiel verlassen?","quitText":"Die Punkte dieses Spiels gehen verloren.","quitOk":"Ja, verlassen","cancel":"Abbrechen",
+"editCard":"✏️ Karte bearbeiten","newCard":"➕ Neue Karte","word":"Zu erratendes Wort","forbidden35":"Verbotene Wörter (3 bis 5)","forbiddenN":"🚫 verboten {n}","theme":"Thema","folder":"Ordner","save":"💾 Speichern","add":"➕ Karte hinzufügen","myCardsIn":"🃏 Meine Karten auf {lang} ({n})","emptyCards":"Hier gibt es noch keine Karten. Tipp: Lass die Schüler die Karten erstellen, das ist schon eine tolle Wortschatzübung!","saveShare":"💾 Speichern & teilen","saveShareHint":"Exportiere deine Karten und Ordner in eine Datei, um sie auf einem anderen Tablet zu nutzen oder mit Kollegen zu teilen.","export":"⬇ Alles exportieren ({n})","import":"⬆ Importieren","print":"🖨 Drucken ({lang})","backs":"🖨 Kartenrückseiten","duplex":"Beidseitig: Drucke die Karten und dann die Rückseiten auf die andere Seite (9 pro Seite).","builtIn":"Eingebaute BROT2YOU-Karten ({n})",
+"needWord":"Schreib das zu erratende Wort.","need3":"Du brauchst mindestens 3 verbotene Wörter.","edited":"Karte geändert ✔","added":"Karte hinzugefügt ✔","exists":"Diese Karte gibt es schon.","delTitle":"Diese Karte löschen?","delText":"Sie verschwindet aus deinen Karten.","delOk":"🗑 Löschen","deleted":"Karte gelöscht","exported":"Datei exportiert ⬇","nothingExport":"Keine Karten zum Exportieren.","imported":["{n} Karte importiert ✔","{n} Karten importiert ✔"],"noNew":"Keine neuen Karten gefunden.","badFile":"Datei nicht lesbar: Wähle einen ZIP IT!-Export",
+"folders":"📁 Ordner","allFolders":"Alle","noFolder":"Ohne Ordner","newFolder":"➕ Neuer Ordner","folderName":"Name des Ordners","folderPh":"z. B. Klasse 7 — Food unit","create":"Erstellen","rename":"✏️ Umbenennen","delFolder":"🗑 Löschen","delFolderText":"Was soll mit den Karten im Ordner „{name}“ passieren?","keepCards":"Karten behalten (ohne Ordner)","delCards":"Karten auch löschen","exportFolder":"⬇ Exportieren","playFolder":"▶ Mit diesem Ordner spielen","folderCreated":"Ordner erstellt ✔","folderRenamed":"Ordner umbenannt ✔","folderDeleted":"Ordner gelöscht","folderExists":"Diesen Ordner gibt es schon.","needName":"Gib einen Namen ein.",
+"rulesGoalT":"🎯 Das Ziel","rulesGoal":"Lass dein Team so viele Wörter wie möglich erraten, bevor die Zeit abläuft… <b>ohne das Wort selbst oder eines der 5 verbotenen Wörter zu sagen</b>!","howT":"🕹 So wird gespielt","s1t":"Spiel einstellen","s1":"Wählt Sprache, Niveau und Themen und bildet 2 bis 4 Teams.","s2t":"Ein Schüler erklärt","s2":"Er hält das Tablet und erklärt seinem Team das Wort in der Spielsprache.","s3t":"Das Gegnerteam passt auf","s3":"Ein anderes Team schaut über die Schulter auf die Karte. Ein verbotenes Wort? Es ruft „Zip it!“.","s4t":"Wenn die Zeit abläuft","s4":"Die Rundenbilanz wird geprüft (die Lehrkraft kann korrigieren), dann ist das nächste Team dran.","ptsT":"🧮 Die Punkte","pOk":"+1 Punkt","pNo":"−1 Punkt (optional)","pPass":"0 Punkte, begrenzte Anzahl","ptsHint":"Ebenfalls verboten: Gesten, Pantomime, Übersetzen und das Wort selbst. Reime und Buchstaben sind erlaubt (außer bei einer Hausregel!).","classT":"🍎 Und im Unterricht?",
+"tips":["🔥 <b>Aufwärmen</b> zu Beginn der Stunde: eine 45-Sekunden-Runde pro Team, um den Wortschatz zu aktivieren.","✍️ <b>Karten erstellen</b>: Am Ende einer Einheit erstellt jede Gruppe 5 Karten zum Thema, dann wird mit den Karten der anderen gespielt.","📁 <b>Ordner</b>: ein Ordner pro Einheit oder pro Klasse, dann „Mit diesem Ordner spielen“.","🗣 <b>Hilfe</b>: Die Redemittel zum Erklären sind im Spiel, ideal für alle, die nicht weiterkommen.","🎚 <b>Differenzierung</b>: Niveau ⭐ für Anfänger, ⭐⭐ für Fortgeschrittene; unbegrenzte Pässe für Gruppen, die Unterstützung brauchen.","📚 <b>Hefteintrag</b>: Der Schlussbildschirm zeigt den ganzen Wortschatz des Spiels.","🖨 <b>Ohne Tablet</b>: Druckt die Karten und ihre Rückseiten aus und spielt mit einer Sanduhr.","🌍 <b>6 Spiel- und Oberflächensprachen</b>: Die App eignet sich auch für Kollegen anderer Sprachen."],
+"footer":"ZIP IT! · kostenlose App by BROT2YOU · Daten nur auf diesem Gerät gespeichert",
+"langNames":{"en":"Englisch","fr":"Französisch","es":"Spanisch","it":"Italienisch","ca":"Katalanisch","de":"Deutsch"},
+"themeNames":{"school":"Schule","home":"Zuhause","food":"Essen","animals":"Tiere","body":"Körper","clothes":"Kleidung & Dinge","sport":"Sport","leisure":"Freizeit & Feste","city":"Stadt & Kultur","transport":"Verkehrsmittel","nature":"Natur & Wetter","jobs":"Berufe","tech":"Digitales","other":"Meine Themen"},
+"teamDefaults":["Die Pandas","Die Raketen","Die Einhörner","Die Drachen"]
+}
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= DONNÉES ================= */
+  var CARDS = JSON.parse(document.getElementById('data-cards').textContent);
+  var HELP = JSON.parse(document.getElementById('data-help').textContent);
+  var I18N = JSON.parse(document.getElementById('data-i18n').textContent);
+
+  var LANGS = [
+    { code: 'en', name: 'English', color: '#6CC8FF' },
+    { code: 'fr', name: 'Français', color: '#FF9CC2' },
+    { code: 'es', name: 'Español', color: '#FF9B4F' },
+    { code: 'it', name: 'Italiano', color: '#86E3B0' },
+    { code: 'ca', name: 'Català', color: '#FFE04A' },
+    { code: 'de', name: 'Deutsch', color: '#C4A6FA' }
+  ];
+  var THEMES = ['school', 'home', 'food', 'animals', 'body', 'clothes', 'sport', 'leisure', 'city', 'transport', 'nature', 'jobs', 'tech', 'other'];
+  var TEAM_COLORS = ['#FF7DB5', '#38B6FF', '#FFC93C', '#2BC48A'];
+  var TEAM_ICONS = ['🐼', '🚀', '🦄', '🐉'];
+  var TEAM_IMG = ['panda', 'rocket', 'unicorn', 'dragon'];
+  var FOLDER_COLORS = ['#FF7DB5', '#38B6FF', '#FFC93C', '#2BC48A', '#FF8C42', '#C4A6FA'];
+  var LS_KEY = 'b2y_zipIt_v1';
+
+  /* ================= STOCKAGE ================= */
+  function guessUi() {
+    var n = ((navigator.language || 'fr') + '').slice(0, 2).toLowerCase();
+    return I18N[n] ? n : 'fr';
+  }
+  function defaults() {
+    var ui = guessUi(), td = I18N[ui].teamDefaults;
+    return {
+      ui: ui,
+      settings: {
+        lang: 'en', level: 'all', themes: [], teamCount: 2,
+        teams: [{ name: td[0], players: '' }, { name: td[1], players: '' }, { name: td[2], players: '' }, { name: td[3], players: '' }],
+        time: 60, passes: 3, rounds: 3, penalty: true, useBase: true, useCustom: true, excluded: []
+      },
+      custom: [], folders: [], mute: false, dys: false, history: []
+    };
+  }
+  function isArr(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
+  function merge(def, obj) {
+    if (obj === undefined || obj === null) return def;
+    if (typeof def !== 'object' || isArr(def)) return obj;
+    var out = {}, k;
+    for (k in def) { if (def.hasOwnProperty(k)) out[k] = obj.hasOwnProperty(k) ? merge(def[k], obj[k]) : def[k]; }
+    return out;
+  }
+  var store = (function () {
+    var d = defaults();
+    try {
+      var raw = localStorage.getItem(LS_KEY) || localStorage.getItem('b2y_tabooPop_v1');
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (!o.ui) o.ui = 'fr';
+        return merge(d, o);
+      }
+    } catch (e) {}
+    return d;
+  })();
+  if (!isArr(store.settings.teams) || store.settings.teams.length < 4) store.settings.teams = defaults().settings.teams;
+  if (!isArr(store.settings.excluded)) store.settings.excluded = [];
+  if (!I18N[store.ui]) store.ui = 'fr';
+  for (var ci = 0; ci < store.custom.length; ci++) if (typeof store.custom[ci].folder !== 'string') store.custom[ci].folder = '';
+  function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch (e) {} }
+
+  /* ================= TRADUCTION ================= */
+  function dict() { return I18N[store.ui] || I18N.fr; }
+  function fill(v, p) { if (p) { for (var x in p) if (p.hasOwnProperty(x)) v = v.split('{' + x + '}').join(p[x]); } return v; }
+  function t(k, p) {
+    var v = dict()[k]; if (v === undefined) v = I18N.fr[k]; if (v === undefined) return k;
+    if (isArr(v)) v = v[1];
+    return fill(v, p);
+  }
+  function tn(k, n, p) {
+    var v = dict()[k]; if (v === undefined) v = I18N.fr[k];
+    var one = store.ui === 'fr' ? Math.abs(n) <= 1 : Math.abs(n) === 1;
+    var s = isArr(v) ? v[one ? 0 : 1] : v;
+    var q = { n: n }; if (p) for (var x in p) if (p.hasOwnProperty(x)) q[x] = p[x];
+    return fill(s, q);
+  }
+  function langName(code) { return dict().langNames[code] || code; }
+  function themeName(id) { return dict().themeNames[id] || id; }
+
+  /* ================= OUTILS ================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function trim(s) { return String(s || '').replace(/^\s+|\s+$/g, ''); }
+  function langOf(code) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].code === code) return LANGS[i]; return null; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function closestA(el) { while (el && el !== document) { if (el.getAttribute && el.getAttribute('data-a')) return el; el = el.parentNode; } return null; }
+  function uid(p) { return (p || 'c') + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+  function fmtPts(n) { return (n > 0 ? '+' : '') + n; }
+  function splitPlayers(s) {
+    var arr = String(s || '').split(/[,;\n]/), out = [];
+    for (var i = 0; i < arr.length; i++) { var p = trim(arr[i]); if (p) out.push(p); }
+    return out;
+  }
+  function wordClass(w) { return w.length > 20 ? ' xlong' : (w.length > 12 ? ' long' : ''); }
+  function img(n, cls, alt) { return '<img class="' + (cls || '') + '" src="img/' + n + '.webp" alt="' + esc(alt || '') + '">'; }
+  function tImg(i, cls) { return '<img class="' + (cls || 'tico') + '" src="img/t-' + TEAM_IMG[i] + '.webp" alt="' + TEAM_ICONS[i] + '">'; }
+  function thImg(id, style) { return id === 'other' ? '✏️ ' : '<img src="img/th-' + id + '.webp" alt=""' + (style ? ' style="' + style + '"' : '') + '>'; }
+
+  /* ================= CARTES & DOSSIERS ================= */
+  function parseCard(str, lang) {
+    var p = str.split('|');
+    return { word: p[0], taboo: p[1].split(','), theme: p[2], level: parseInt(p[3], 10) || 1, lang: lang, base: true };
+  }
+  var BASE = {};
+  (function () { for (var i = 0; i < LANGS.length; i++) { var c = LANGS[i].code, arr = CARDS[c] || []; BASE[c] = []; for (var j = 0; j < arr.length; j++) BASE[c].push(parseCard(arr[j], c)); } })();
+  function customCards(lang, folder) {
+    var out = [];
+    for (var i = 0; i < store.custom.length; i++) {
+      var c = store.custom[i];
+      if (lang && c.lang !== lang) continue;
+      if (folder === '__none' && c.folder) continue;
+      if (folder && folder !== '__all' && folder !== '__none' && c.folder !== folder) continue;
+      out.push(c);
+    }
+    return out;
+  }
+  function folderById(id) { for (var i = 0; i < store.folders.length; i++) if (store.folders[i].id === id) return store.folders[i]; return null; }
+  function folderKey(c) { return c.folder && folderById(c.folder) ? c.folder : '__none'; }
+  function pool(opt) {
+    var src = [], i;
+    if (opt.useBase) src = src.concat(BASE[opt.lang] || []);
+    if (opt.useCustom) {
+      var cc = customCards(opt.lang), ex = opt.excluded || [];
+      for (i = 0; i < cc.length; i++) if (ex.indexOf(folderKey(cc[i])) < 0) src.push(cc[i]);
+    }
+    return src.filter(function (c) {
+      if (opt.level !== 'all' && c.level !== parseInt(opt.level, 10)) return false;
+      if (opt.themes && opt.themes.length && opt.themes.indexOf(c.theme) < 0) return false;
+      return true;
+    });
+  }
+  function settingsWith(o) {
+    var s = store.settings, r = {}, k;
+    for (k in s) if (s.hasOwnProperty(k)) r[k] = s[k];
+    for (k in o) if (o.hasOwnProperty(k)) r[k] = o[k];
+    return r;
+  }
+
+  /* ================= SONS ================= */
+  var actx = null;
+  function ac() {
+    if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (C) { try { actx = new C(); } catch (e) { actx = null; } } }
+    if (actx && actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (store.mute) return;
+    var a = ac(); if (!a) return;
+    var st = a.currentTime + (delay || 0);
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, st);
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(vol || 0.2, st + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+    o.connect(g); g.connect(a.destination); o.start(st); o.stop(st + dur + 0.05);
+  }
+  function sfx(n) {
+    if (n === 'ok') { tone(660, 0.12, 'triangle', 0.25); tone(990, 0.2, 'triangle', 0.25, 0.1); }
+    else if (n === 'taboo') { tone(150, 0.45, 'sawtooth', 0.22); tone(110, 0.45, 'square', 0.12); }
+    else if (n === 'pass') { tone(520, 0.08, 'sine', 0.2); tone(390, 0.12, 'sine', 0.2, 0.07); }
+    else if (n === 'tick') { tone(1250, 0.05, 'square', 0.08); }
+    else if (n === 'end') { tone(220, 0.25, 'square', 0.18); tone(220, 0.25, 'square', 0.18, 0.3); tone(165, 0.6, 'square', 0.2, 0.6); }
+    else if (n === 'start') { tone(523, 0.1, 'triangle', 0.2); tone(659, 0.1, 'triangle', 0.2, 0.1); tone(784, 0.1, 'triangle', 0.2, 0.2); tone(1047, 0.25, 'triangle', 0.22, 0.3); }
+    else if (n === 'win') { var notes = [523, 659, 784, 1047, 784, 1047, 1319]; for (var i = 0; i < notes.length; i++) tone(notes[i], 0.18, 'triangle', 0.2, i * 0.12); }
+    else if (n === 'click') { tone(800, 0.04, 'sine', 0.08); }
+  }
+  function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+  /* ================= UI COMMUNE ================= */
+  var view = 'home', lastView = null, game = null, timerId = null;
+  var cardsLang = store.settings.lang, cardsFolder = '__all', editingId = null, modalCb = null, modalInputCb = null;
+
+  function toast(msg) {
+    var el = $('toast'); el.textContent = msg; el.className = 'show';
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.className = ''; }, 2400);
+  }
+  function flash(type, label) {
+    var f = $('flash');
+    if (type === 'ok' || type === 'taboo') {
+      f.innerHTML = '<div class="burst"><img src="img/burst-' + (type === 'ok' ? 'ok' : 'no') + '.webp" alt=""><span>' + esc(label) + '</span></div>';
+    } else { f.innerHTML = '<b>' + esc(label) + '</b>'; }
+    f.className = type;
+    void f.offsetWidth; f.className = type + ' show';
+  }
+  function openModal(html) { closeModal(); var d = document.createElement('div'); d.className = 'modal-bg'; d.id = 'modal'; d.innerHTML = '<div class="modal">' + html + '</div>'; document.body.appendChild(d); }
+  function closeModal() { var m = $('modal'); if (m) m.parentNode.removeChild(m); }
+  function confirmBox(title, text, okLabel, cb) {
+    modalCb = cb;
+    openModal('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><button class="btn pink" data-a="modal-ok">' + esc(okLabel) + '</button><button class="btn" data-a="modal-close">' + esc(t('cancel')) + '</button>');
+  }
+  function inputBox(title, value, placeholder, okLabel, cb) {
+    modalInputCb = cb;
+    openModal('<h3>' + esc(title) + '</h3><input class="field" id="m-input" maxlength="40" value="' + esc(value || '') + '" placeholder="' + esc(placeholder || '') + '"><button class="btn go" data-a="modal-input-ok">' + esc(okLabel) + '</button><button class="btn" data-a="modal-close">' + esc(t('cancel')) + '</button>');
+    setTimeout(function () { var i = $('m-input'); if (i) i.focus(); }, 60);
+  }
+  function topbar(title, back) {
+    return '<div class="topbar"><button class="icon-btn" data-a="go" data-v="' + back + '" aria-label="←">←</button><h1>' + title + '</h1>' + uiBtn() + '</div>';
+  }
+  function uiBtn() { return '<button class="icon-btn ui-btn" data-a="ui-pick" aria-label="' + esc(t('uiLang')) + '">🌐<small>' + store.ui.toUpperCase() + '</small></button>'; }
+  function toolBtns() {
+    return uiBtn() +
+      '<button class="icon-btn' + (store.mute ? ' off' : '') + '" data-a="mute" aria-label="🔊">' + (store.mute ? '🔇' : '🔊') + '</button>' +
+      '<button class="icon-btn' + (store.dys ? '' : ' off') + '" data-a="dys" aria-label="Lexend" style="font-size:15px;font-family:Lexend,sans-serif">Aa</button>';
+  }
+  function uiPicker() {
+    var h = '<h3>🌐 ' + esc(t('uiLang')) + '</h3><div class="lang-pick">';
+    for (var i = 0; i < LANGS.length; i++) {
+      var L = LANGS[i];
+      h += '<button class="lang-chip' + (store.ui === L.code ? ' on' : '') + '" style="--c:' + L.color + '" data-a="ui-set" data-v="' + L.code + '">' + img('l-' + L.code, '', L.name) + '<span class="ln">' + L.name + '</span></button>';
+    }
+    h += '</div><button class="btn" data-a="modal-close">✕</button>';
+    openModal(h);
+  }
+  function setUi(code) {
+    var old = store.ui, i, j;
+    store.ui = code;
+    for (i = 0; i < 4; i++) {
+      var nm = store.settings.teams[i].name;
+      for (j in I18N) if (I18N.hasOwnProperty(j) && I18N[j].teamDefaults[i] === nm) { store.settings.teams[i].name = I18N[code].teamDefaults[i]; break; }
+    }
+    save();
+    if (old !== code) toast('🌐 ' + langOf(code).name);
+  }
+
+  function go(v) { view = v; render(); }
+  function render() {
+    var h = '';
+    if (view === 'home') h = vHome();
+    else if (view === 'setup') h = vSetup();
+    else if (view === 'ready') h = vReady();
+    else if (view === 'play') h = vPlay();
+    else if (view === 'recap') h = vRecap();
+    else if (view === 'end') h = vEnd();
+    else if (view === 'cards') h = vCards();
+    else if (view === 'rules') h = vRules();
+    $('app').innerHTML = h;
+    document.documentElement.lang = store.ui;
+    document.body.className = (store.dys ? 'dys ' : '') + 'v-' + view;
+    if (view !== lastView) { window.scrollTo(0, 0); lastView = view; }
+  }
+
+  /* ================= ACCUEIL ================= */
+  function vHome() {
+    var h = '<div class="home"><div class="home-tools">' + toolBtns() + '</div>';
+    h += img('banner', 'hero', 'ZIP IT!');
+    h += '<div class="logo small" aria-label="ZIP IT!"><div class="tile">Z</div><div class="tile">I</div><div class="tile">P</div><div class="tile" style="margin-left:14px">I</div><div class="tile">T</div></div>';
+    h += '<p class="tagline">' + esc(t('tagline')) + '</p>';
+    h += '<p style="font-weight:800;margin:0 0 18px;opacity:.7">EN · FR · ES · IT · CA · DE</p>';
+    h += '<div class="home-btns">';
+    h += '<button class="btn big go" data-a="go" data-v="setup">' + esc(t('play')) + '</button>';
+    h += '<button class="btn big yellow" data-a="go" data-v="cards">' + esc(t('myCards')) + '</button>';
+    h += '<button class="btn big blue" data-a="go" data-v="rules">' + esc(t('rules')) + '</button>';
+    h += '</div><div class="sign">BY BROT2YOU</div></div>';
+    return h;
+  }
+
+  /* ================= RÉGLAGES ================= */
+  function seg(key, values, labels, subs) {
+    var h = '<div class="seg">';
+    for (var i = 0; i < values.length; i++) {
+      h += '<button class="' + (String(store.settings[key]) === String(values[i]) ? 'on' : '') + '" data-a="set" data-k="' + key + '" data-v="' + values[i] + '">' + labels[i] + (subs && subs[i] ? '<small>' + subs[i] + '</small>' : '') + '</button>';
+    }
+    return h + '</div>';
+  }
+  function sw(key) { return '<button class="switch' + (store.settings[key] ? ' on' : '') + '" data-a="toggle" data-k="' + key + '" aria-label="' + key + '"></button>'; }
+
+  function vSetup() {
+    var s = store.settings, i, h = topbar(esc(t('newGame')), 'home');
+    h += '<div class="wrap">';
+
+    h += '<section class="panel"><h2><span class="num">1</span>' + esc(t('gameLang')) + '</h2><div class="lang-grid">';
+    for (i = 0; i < LANGS.length; i++) {
+      var L = LANGS[i];
+      var n = pool(settingsWith({ lang: L.code, level: 'all', themes: [] })).length;
+      h += '<button class="lang-chip' + (s.lang === L.code ? ' on' : '') + '" style="--c:' + L.color + '" data-a="lang" data-v="' + L.code + '">' + img('l-' + L.code, '', L.name) + '<b class="code">' + L.code.toUpperCase() + '</b><span class="ln">' + L.name + '</span><small>' + esc(tn('nCards', n)) + '</small></button>';
+    }
+    h += '</div></section>';
+
+    h += '<section class="panel"><h2><span class="num">2</span>' + esc(t('level')) + '</h2>';
+    h += seg('level', ['1', '2', 'all'], [esc(t('easy')), esc(t('hard')), esc(t('mixed'))], [esc(t('easySub')), esc(t('hardSub')), esc(t('mixedSub'))]);
+    h += '</section>';
+
+    h += '<section class="panel"><h2><span class="num">3</span>' + esc(t('themes')) + '</h2><p class="hint">' + esc(t('themesHint')) + '</p><div class="chips">';
+    h += '<button class="chip' + (s.themes.length === 0 ? ' on' : '') + '" data-a="theme" data-v="__all">' + esc(t('allThemes')) + '</button>';
+    for (i = 0; i < THEMES.length; i++) {
+      var T = THEMES[i];
+      var c = pool(settingsWith({ themes: [T] })).length;
+      if (T === 'other' && c === 0) continue;
+      h += '<button class="chip' + (s.themes.indexOf(T) >= 0 ? ' on' : '') + (c === 0 ? ' zero' : '') + '" data-a="theme" data-v="' + T + '">' + thImg(T) + esc(themeName(T)) + '<span class="n">' + c + '</span></button>';
+    }
+    h += '</div></section>';
+
+    h += '<section class="panel"><h2><span class="num">4</span>' + esc(t('teams')) + '</h2>';
+    h += seg('teamCount', [2, 3, 4], [esc(t('nTeams', { n: 2 })), esc(t('nTeams', { n: 3 })), esc(t('nTeams', { n: 4 }))]);
+    h += '<div style="height:12px"></div>';
+    for (i = 0; i < s.teamCount; i++) {
+      h += '<div class="team-row" style="--c:' + TEAM_COLORS[i] + '"><div class="tr-line">' + tImg(i) +
+        '<input class="field" data-f="tname" data-i="' + i + '" value="' + esc(s.teams[i].name) + '" maxlength="22" placeholder="' + esc(t('teamName')) + '"></div>' +
+        '<div class="tr-line"><input class="field small-field" data-f="tplayers" data-i="' + i + '" value="' + esc(s.teams[i].players) + '" placeholder="' + esc(t('players')) + '"></div></div>';
+    }
+    h += '<p class="hint" style="margin:4px 0 0">' + esc(t('playersHint')) + '</p></section>';
+
+    h += '<section class="panel"><h2><span class="num">5</span>' + esc(t('gameRules')) + '</h2>';
+    h += '<div class="row" style="display:block"><div class="lab" style="margin-bottom:8px">' + esc(t('duration')) + '</div>' + seg('time', [30, 45, 60, 90, 120], ['30 s', '45 s', '1 min', '1 min 30', '2 min']) + '</div>';
+    h += '<div class="row" style="display:block"><div class="lab" style="margin-bottom:8px">' + esc(t('passes')) + '</div>' + seg('passes', [0, 1, 3, 5, -1], ['0', '1', '3', '5', '∞']) + '</div>';
+    h += '<div class="row"><div class="lab">' + esc(t('rounds')) + '<small>' + esc(tn('totalTurns', s.rounds * s.teamCount)) + '</small></div><div class="stepper"><button class="icon-btn" data-a="rounds" data-v="-1">−</button><b>' + s.rounds + '</b><button class="icon-btn" data-a="rounds" data-v="1">+</button></div></div>';
+    h += '<div class="row"><div class="lab">' + esc(t('penalty')) + '<small>' + esc(t('penaltySub')) + '</small></div>' + sw('penalty') + '</div>';
+    h += '<div class="row"><div class="lab">' + esc(t('baseCards')) + '<small>' + esc(tn('baseSub', (BASE[s.lang] || []).length)) + '</small></div>' + sw('useBase') + '</div>';
+    var mine = customCards(s.lang);
+    h += '<div class="row"><div class="lab">' + esc(t('customCards')) + '<small>' + esc(tn('customSub', mine.length, { lang: langName(s.lang) })) + '</small></div>' + sw('useCustom') + '</div>';
+    if (s.useCustom && mine.length) h += folderChipsSetup(s.lang);
+    h += '</section>';
+
+    var n2 = pool(s).length;
+    h += '</div><div class="sticky-start"><button class="btn big go" data-a="start"' + (n2 < 5 ? ' disabled' : '') + '>' + esc(t('start')) + ' <small>' + esc(tn('nCards', n2)) + '</small></button></div>';
+    return h;
+  }
+  function folderChipsSetup(lang) {
+    var ex = store.settings.excluded, h = '<div style="padding:0 0 10px"><p class="hint" style="margin:0 0 8px">' + esc(t('foldersToUse')) + '</p><div class="chips">', i;
+    var none = customCards(lang, '__none').length;
+    if (none) h += '<button class="chip' + (ex.indexOf('__none') < 0 ? ' on' : '') + '" data-a="fold-toggle" data-v="__none">📄 ' + esc(t('noFolder')) + '<span class="n">' + none + '</span></button>';
+    for (i = 0; i < store.folders.length; i++) {
+      var F = store.folders[i], n = customCards(lang, F.id).length;
+      if (!n) continue;
+      h += '<button class="chip' + (ex.indexOf(F.id) < 0 ? ' on' : '') + '" style="--fc:' + F.color + '" data-a="fold-toggle" data-v="' + F.id + '"><i class="dot"></i>' + esc(F.name) + '<span class="n">' + n + '</span></button>';
+    }
+    return h + '</div></div>';
+  }
+
+  /* ================= PARTIE ================= */
+  function startGame() {
+    var s = store.settings, p = pool(s), i;
+    if (p.length < 5) { toast(t('min5')); return; }
+    var teams = [];
+    for (i = 0; i < s.teamCount; i++) {
+      var nm = trim(s.teams[i].name) || dict().teamDefaults[i];
+      teams.push({ name: nm, idx: i, color: TEAM_COLORS[i], players: splitPlayers(s.teams[i].players), pIdx: 0, score: 0, ok: 0, taboo: 0, pass: 0 });
+    }
+    game = {
+      lang: s.lang, teams: teams, cur: 0, turn: 0, total: s.rounds * teams.length,
+      deck: shuffle(p.slice()), pos: 0, time: s.time, passes: s.passes, penalty: s.penalty,
+      log: [], all: [], remaining: s.time * 1000, card: null, hidden: false, helpOpen: false, passUsed: 0
+    };
+    ac(); sfx('start');
+    go('ready');
+  }
+  function curTeam() { return game.teams[game.cur]; }
+  function describer(tm) { return tm.players.length ? tm.players[tm.pIdx % tm.players.length] : null; }
+
+  function vReady() {
+    var g = game, tm = curTeam(), who = describer(tm), i;
+    var h = '<div class="ready" style="--team:' + tm.color + '">';
+    h += '<div class="ready-head"><span class="round-pill">' + esc(t('turnOf', { a: g.turn + 1, b: g.total })) + '</span><button class="icon-btn" data-a="quit" aria-label="✕">✕</button></div>';
+    h += '<div class="score-mini">';
+    for (i = 0; i < g.teams.length; i++) h += '<span style="--c:' + g.teams[i].color + '"><i></i>' + esc(g.teams[i].name) + ' : ' + g.teams[i].score + '</span>';
+    h += '</div>';
+    h += '<div class="team-banner">' + tImg(tm.idx, 'big-img') + '<h2>' + esc(tm.name) + '</h2>';
+    if (who) h += '<p>' + t('turnWho', { name: '<span class="who">' + esc(who) + '</span>' }).replace(/([^>]) (<span)/, '$1<br>$2').replace(/(<\/span>) /, '$1<br>') + '</p>';
+    else h += '<p>' + t('chooseDescriber') + '</p>';
+    h += '</div>';
+    var pl = g.passes === -1 ? t('unlimitedPasses') : tn('nPasses', g.passes);
+    h += '<div class="watch">' + esc(t('watch')) + '<br><span style="font-weight:700;opacity:.75">' + esc(t('infoLine', { lang: langOf(g.lang).name, t: g.time, p: pl })) + '</span></div>';
+    h += img('ready', 'ready-img', '');
+    h += '<div class="spacer" style="min-height:16px"></div><button class="btn big go" data-a="begin">' + esc(t('imReady')) + '</button></div>';
+    return h;
+  }
+
+  function drawCard() {
+    if (game.pos >= game.deck.length) { shuffle(game.deck); game.pos = 0; toast(t('reshuffle')); }
+    game.card = game.deck[game.pos++];
+  }
+  function beginTurn() {
+    game.log = []; game.passUsed = 0; game.hidden = false; game.helpOpen = false;
+    game.remaining = game.time * 1000; game.lastSec = null;
+    drawCard(); sfx('start'); go('play'); runTimer();
+  }
+  function runTimer() {
+    stopTimer();
+    game.endAt = Date.now() + game.remaining;
+    timerId = setInterval(tick, 200);
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function tick() {
+    if (!game || view !== 'play') { stopTimer(); return; }
+    game.remaining = game.endAt - Date.now();
+    if (game.remaining <= 0) { game.remaining = 0; endTurn(); return; }
+    var sec = Math.ceil(game.remaining / 1000);
+    if (sec <= 5 && sec !== game.lastSec) sfx('tick');
+    game.lastSec = sec;
+    updateTimer();
+  }
+  function updateTimer() {
+    var sec = Math.ceil(game.remaining / 1000), pct = Math.max(0, game.remaining / (game.time * 1000) * 100);
+    var b = $('t-sec'), bar = $('t-bar'), tm = $('timer');
+    if (b) b.textContent = sec;
+    if (bar) bar.style.width = pct + '%';
+    if (tm) tm.className = 'timer' + (sec <= 10 ? ' hurry' : '');
+  }
+  function turnPoints(log) {
+    var p = 0;
+    for (var i = 0; i < log.length; i++) { if (log[i].r === 'ok') p++; else if (log[i].r === 'taboo' && game.penalty) p--; }
+    return p;
+  }
+
+  function vPlay() {
+    var g = game, tm = curTeam(), L = langOf(g.lang), c = g.card, i;
+    var sec = Math.ceil(g.remaining / 1000), pct = g.remaining / (g.time * 1000) * 100;
+    var left = g.passes === -1 ? '∞' : (g.passes - g.passUsed);
+    var h = '<div class="play" style="--team:' + tm.color + ';--lang:' + L.color + '">';
+    h += '<div class="play-top"><span class="team-pill">' + tImg(tm.idx) + esc(tm.name) + '</span><span class="turn-pts">' + fmtPts(turnPoints(g.log)) + '</span><button class="icon-btn" data-a="pause" aria-label="⏸">⏸</button></div>';
+    h += '<div class="timer' + (sec <= 10 ? ' hurry' : '') + '" id="timer"><div class="timer-bar"><i id="t-bar" style="width:' + pct + '%"></i></div><b id="t-sec">' + sec + '</b></div>';
+    h += '<div class="card-zone"><div class="tcard' + (g.hidden ? ' hidden' : '') + '" id="tcard">';
+    h += '<div class="tc-head"><span class="tc-lang">' + L.code.toUpperCase() + '</span><span>' + thImg(c.theme, 'width:22px;height:22px;vertical-align:middle;margin-right:4px') + esc(themeName(c.theme)) + '</span><span class="tc-lvl">' + (c.level === 2 ? '★★' : '★') + '</span></div>';
+    h += '<div class="tc-word' + wordClass(c.word) + '" lang="' + g.lang + '">' + esc(c.word) + '</div>';
+    h += '<div class="tc-taboo"><div class="tc-label">' + esc(t('forbiddenWords')) + '</div><ul lang="' + g.lang + '">';
+    for (i = 0; i < c.taboo.length; i++) h += '<li>' + esc(c.taboo[i]) + '</li>';
+    h += '</ul></div><div class="tc-cover"><div>🙈<br>' + esc(t('hidden')) + '<br><small>' + esc(t('tapShow')) + '</small></div></div></div></div>';
+    h += '<div class="tools"><button class="chip-btn" data-a="help">' + esc(t('help')) + '</button><button class="chip-btn" data-a="hide">' + esc(g.hidden ? t('show') : t('hide')) + '</button></div>';
+    h += '<div class="actions"><button class="act taboo" data-a="taboo">⛔<span>' + esc(t('btnForbidden')) + '</span><small>' + (g.penalty ? '−1' : esc(t('zeroPt'))) + '</small></button>';
+    h += '<button class="act pass" data-a="pass"' + (left === 0 ? ' disabled' : '') + '>⏭<span>' + esc(t('btnPass')) + '</span><small>' + esc(t('left', { n: left })) + '</small></button>';
+    h += '<button class="act ok" data-a="ok">✅<span>' + esc(t('btnFound')) + '</span><small>+1</small></button></div>';
+    if (g.helpOpen) h += helpSheet();
+    h += '</div>';
+    return h;
+  }
+  function helpSheet() {
+    var H = HELP[game.lang], L = langOf(game.lang), i;
+    var h = '<div class="sheet-bg" data-a="help"></div><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3>' + esc(t('help')) + ' · ' + L.name + '</h3><button class="icon-btn" data-a="help">✕</button></div>' + img('m-shh', 'mascot');
+    h += '<h3 style="font-size:16px">' + esc(t('helpDescribe')) + '</h3><div class="phr" lang="' + game.lang + '">';
+    for (i = 0; i < H.describe.length; i++) h += '<span>' + esc(H.describe[i]) + '</span>';
+    h += '</div><h3 style="font-size:16px;margin-top:14px">' + esc(t('helpGuess')) + '</h3><div class="phr" lang="' + game.lang + '">';
+    for (i = 0; i < H.guess.length; i++) h += '<span>' + esc(H.guess[i]) + '</span>';
+    h += '</div><p class="note">' + esc(t('helpNote')) + '</p></div>';
+    return h;
+  }
+
+  function act(r) {
+    if (!game || view !== 'play') return;
+    if (r === 'pass') {
+      if (game.passes !== -1 && game.passUsed >= game.passes) { toast(t('noPass')); return; }
+      game.passUsed++;
+    }
+    game.log.push({ c: game.card, r: r });
+    if (r === 'ok') { sfx('ok'); flash('ok', '+1'); }
+    else if (r === 'taboo') { sfx('taboo'); buzz([80, 60, 120]); flash('taboo', game.penalty ? '−1' : 'ZIP IT!'); }
+    else { sfx('pass'); flash('pass', t('flashPass')); }
+    drawCard();
+    render();
+    if (r === 'taboo') { var tc = $('tcard'); if (tc) tc.className += ' shake'; }
+  }
+
+  function endTurn() {
+    stopTimer();
+    game.log.push({ c: game.card, r: 'none' });
+    sfx('end'); buzz([300, 100, 300]);
+    go('recap');
+  }
+  var RES_KEY = { ok: 'rOk', taboo: 'rTaboo', pass: 'rPass', none: 'rNone' };
+  var RES_CYCLE = { ok: 'taboo', taboo: 'pass', pass: 'none', none: 'ok' };
+  function vRecap() {
+    var g = game, tm = curTeam(), i, pts = turnPoints(g.log);
+    var h = '<div class="topbar" style="background:' + tm.color + '">' + tImg(tm.idx) + '<h1>' + esc(t('recapTitle')) + '</h1></div><div class="wrap">';
+    h += '<div class="panel" style="text-align:center">' + img(pts >= 3 ? 'm-party' : (pts > 0 ? 'm-happy' : 'm-surprised'), 'recap-hero') + '<div class="big-total">' + fmtPts(pts) + '<small>' + esc(tm.name) + '</small></div></div>';
+    h += '<section class="panel"><h2>' + esc(t('recapCards')) + '</h2><p class="hint">' + esc(t('recapHint')) + '</p><ul class="recap-list">';
+    for (i = 0; i < g.log.length; i++) {
+      var e = g.log[i];
+      h += '<li class="r-' + e.r + '" data-a="cycle" data-i="' + i + '"><span class="w" lang="' + g.lang + '">' + esc(e.c.word) + '</span><span class="r">' + esc(t(RES_KEY[e.r])) + '</span></li>';
+    }
+    h += '</ul></section></div>';
+    h += '<div class="sticky-start"><button class="btn big go" data-a="validate">' + esc(t('validate')) + '</button></div>';
+    return h;
+  }
+  function validateTurn() {
+    var g = game, tm = curTeam(), i;
+    tm.score += turnPoints(g.log);
+    for (i = 0; i < g.log.length; i++) {
+      var r = g.log[i].r;
+      if (r === 'ok') tm.ok++; else if (r === 'taboo') tm.taboo++; else if (r === 'pass') tm.pass++;
+      g.all.push({ w: g.log[i].c.word, r: r });
+    }
+    tm.pIdx++;
+    g.turn++;
+    g.cur = (g.cur + 1) % g.teams.length;
+    if (g.turn >= g.total) finishGame(); else go('ready');
+  }
+  function finishGame() {
+    var g = game, i, sc = [];
+    for (i = 0; i < g.teams.length; i++) sc.push({ n: g.teams[i].name, s: g.teams[i].score });
+    store.history.unshift({ d: new Date().toISOString().slice(0, 10), lang: g.lang, scores: sc });
+    store.history = store.history.slice(0, 15); save();
+    go('end'); sfx('win'); confetti();
+  }
+  function ranking() {
+    var arr = game.teams.slice();
+    arr.sort(function (a, b) { return b.score - a.score || b.ok - a.ok; });
+    return arr;
+  }
+  function vEnd() {
+    var g = game, r = ranking(), i, top = r[0].score, winners = [];
+    for (i = 0; i < r.length; i++) if (r[i].score === top) winners.push(r[i].name);
+    var h = topbar(esc(t('gameOver')), 'home') + '<div class="wrap">';
+    h += '<section class="panel" style="text-align:center"><h2 style="justify-content:center;font-size:26px">🏆 ' + esc(winners.length > 1 ? t('tie', { name: winners.join(' & ') }) : t('wins', { name: winners[0] })) + '</h2>';
+    h += img('podium', 'podium-img', '');
+    var order = r.length >= 3 ? [1, 0, 2] : [0, 1], heights = [170, 125, 95], medals = ['🥇', '🥈', '🥉'];
+    h += '<div class="podium">';
+    for (i = 0; i < order.length; i++) {
+      var k = order[i], tm = r[k]; if (!tm) continue;
+      h += '<div class="pod" style="--c:' + tm.color + '">' + tImg(tm.idx, 'badge') + '<div class="nm">' + esc(tm.name) + '</div><div class="sc">' + esc(tn('nPoints', tm.score)) + '</div><div class="blk" style="height:' + heights[k] + 'px">' + medals[k] + '</div></div>';
+    }
+    h += '</div>';
+    if (r.length === 4) h += '<p style="font-weight:800">' + esc(t('fourth')) + ' : ' + tImg(r[3].idx) + esc(r[3].name) + ' — ' + esc(tn('nPoints', r[3].score)) + '</p>';
+    h += '</section>';
+    h += '<section class="panel"><h2>' + esc(t('stats')) + '</h2><table class="stats-tbl"><tr><th>' + esc(t('team')) + '</th><th>✅</th><th>⛔</th><th>⏭</th><th>' + esc(t('pts')) + '</th></tr>';
+    for (i = 0; i < r.length; i++) h += '<tr><td>' + tImg(r[i].idx) + esc(r[i].name) + '</td><td>' + r[i].ok + '</td><td>' + r[i].taboo + '</td><td>' + r[i].pass + '</td><td><b>' + r[i].score + '</b></td></tr>';
+    h += '</table></section>';
+    var seen = {}, voc = '';
+    for (i = 0; i < g.all.length; i++) { var a = g.all[i]; if (seen[a.w]) continue; seen[a.w] = 1; voc += '<span class="v-' + a.r + '">' + esc(a.w) + '</span>'; }
+    h += '<section class="panel"><h2>' + esc(t('vocab')) + '</h2><p class="hint">' + esc(t('vocabHint')) + '</p><div class="vocab" lang="' + g.lang + '">' + voc + '</div></section>';
+    h += '<div class="btn-row"><button class="btn go" data-a="rematch">' + esc(t('rematch')) + '</button><button class="btn yellow" data-a="go" data-v="setup">' + esc(t('newSettings')) + '</button></div>';
+    h += '</div>';
+    return h;
+  }
+  function confetti() {
+    var cols = ['#FF7DB5', '#38B6FF', '#FFC93C', '#2BC48A', '#FF8C42', '#A99BFF'];
+    for (var i = 0; i < 70; i++) {
+      var d = document.createElement('div'); d.className = 'confetti';
+      d.style.left = (Math.random() * 100) + 'vw';
+      d.style.background = cols[i % cols.length];
+      d.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+      d.style.animationDelay = (Math.random() * 0.8) + 's';
+      d.style.borderRadius = (i % 3 === 0) ? '50%' : '3px';
+      document.body.appendChild(d);
+      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 5500); })(d);
+    }
+  }
+  function pauseGame() {
+    if (!game || view !== 'play' || $('modal')) return;
+    stopTimer();
+    openModal('<h3>' + esc(t('pause')) + '</h3><p>' + esc(t('pauseText', { n: Math.ceil(game.remaining / 1000) })) + '</p>' +
+      '<button class="btn go" data-a="resume">' + esc(t('resume')) + '</button><button class="btn yellow" data-a="stop-turn">' + esc(t('endTurn')) + '</button><button class="btn" data-a="quit">' + esc(t('quitGame')) + '</button>');
+  }
+
+  /* ================= MES CARTES & DOSSIERS ================= */
+  function folderOptions(sel) {
+    var h = '<option value=""' + (sel ? '' : ' selected') + '>📄 ' + esc(t('noFolder')) + '</option>';
+    for (var i = 0; i < store.folders.length; i++) h += '<option value="' + store.folders[i].id + '"' + (sel === store.folders[i].id ? ' selected' : '') + '>📁 ' + esc(store.folders[i].name) + '</option>';
+    return h;
+  }
+  function vCards() {
+    var i, L = langOf(cardsLang), base = BASE[cardsLang] || [], ed = null;
+    if (cardsFolder !== '__all' && cardsFolder !== '__none' && !folderById(cardsFolder)) cardsFolder = '__all';
+    if (editingId) for (i = 0; i < store.custom.length; i++) if (store.custom[i].id === editingId) ed = store.custom[i];
+    var list = customCards(cardsLang, cardsFolder);
+    var h = topbar(esc(t('myCards')), 'home') + '<div class="wrap">';
+    h += '<div class="tabs">';
+    for (i = 0; i < LANGS.length; i++) h += '<button class="' + (LANGS[i].code === cardsLang ? 'on' : '') + '" style="--c:' + LANGS[i].color + '" data-a="clang" data-v="' + LANGS[i].code + '">' + LANGS[i].code.toUpperCase() + ' · ' + LANGS[i].name + '</button>';
+    h += '</div>';
+
+    /* dossiers */
+    h += '<section class="panel"><h2>' + esc(t('folders')) + '</h2><div class="chips">';
+    h += '<button class="chip' + (cardsFolder === '__all' ? ' on' : '') + '" data-a="cfold" data-v="__all">🗂 ' + esc(t('allFolders')) + '<span class="n">' + customCards(cardsLang).length + '</span></button>';
+    h += '<button class="chip' + (cardsFolder === '__none' ? ' on' : '') + '" data-a="cfold" data-v="__none">📄 ' + esc(t('noFolder')) + '<span class="n">' + customCards(cardsLang, '__none').length + '</span></button>';
+    for (i = 0; i < store.folders.length; i++) {
+      var F = store.folders[i];
+      h += '<button class="chip' + (cardsFolder === F.id ? ' on' : '') + '" style="--fc:' + F.color + '" data-a="cfold" data-v="' + F.id + '"><i class="dot"></i>' + esc(F.name) + '<span class="n">' + customCards(cardsLang, F.id).length + '</span></button>';
+    }
+    h += '<button class="chip add" data-a="fnew">' + esc(t('newFolder')) + '</button></div>';
+    var cf = folderById(cardsFolder);
+    if (cf) {
+      h += '<div class="btn-row folder-actions"><button class="btn go" data-a="fplay"' + (pool(settingsWith({ lang: cardsLang, useBase: false, useCustom: true, level: 'all', themes: [], excluded: [] })).length ? '' : '') + '>' + esc(t('playFolder')) + '</button>' +
+        '<button class="btn" data-a="frename">' + esc(t('rename')) + '</button><button class="btn" data-a="fexport">' + esc(t('exportFolder')) + '</button><button class="btn pink" data-a="fdel">' + esc(t('delFolder')) + '</button></div>';
+    }
+    h += '</section>';
+
+    /* formulaire */
+    var defFolder = ed ? folderKey(ed) : cardsFolder;
+    if (defFolder === '__all' || defFolder === '__none') defFolder = '';
+    h += '<section class="panel" style="--c:' + L.color + '"><h2>' + esc(ed ? t('editCard') : t('newCard')) + ' <span style="font-size:14px;opacity:.7">(' + L.name + ')</span></h2>';
+    h += '<label class="l" for="f-word">' + esc(t('word')) + '</label><input class="field" id="f-word" maxlength="30" lang="' + cardsLang + '" value="' + (ed ? esc(ed.word) : '') + '" placeholder="' + esc((base[0] || { word: '' }).word) + '">';
+    h += '<label class="l">' + esc(t('forbidden35')) + '</label><div class="form-grid">';
+    for (i = 0; i < 5; i++) h += '<input class="field small-field' + (i === 4 ? ' full' : '') + '" id="f-t' + i + '" maxlength="24" lang="' + cardsLang + '" value="' + (ed && ed.taboo[i] ? esc(ed.taboo[i]) : '') + '" placeholder="' + esc(t('forbiddenN', { n: i + 1 })) + '">';
+    h += '</div><div class="form-grid"><div><label class="l" for="f-theme">' + esc(t('theme')) + '</label><select class="field small-field" id="f-theme">';
+    for (i = 0; i < THEMES.length; i++) h += '<option value="' + THEMES[i] + '"' + ((ed ? ed.theme : 'other') === THEMES[i] ? ' selected' : '') + '>' + esc(themeName(THEMES[i])) + '</option>';
+    h += '</select></div><div><label class="l" for="f-level">' + esc(t('level')) + '</label><select class="field small-field" id="f-level"><option value="1"' + (ed && ed.level === 2 ? '' : ' selected') + '>' + esc(t('easy')) + '</option><option value="2"' + (ed && ed.level === 2 ? ' selected' : '') + '>' + esc(t('hard')) + '</option></select></div>';
+    h += '<div class="full"><label class="l" for="f-folder">' + esc(t('folder')) + '</label><select class="field small-field" id="f-folder">' + folderOptions(defFolder) + '</select></div></div>';
+    h += '<div class="btn-row" style="margin-top:14px"><button class="btn go" data-a="save-card">' + esc(ed ? t('save') : t('add')) + '</button>' + (ed ? '<button class="btn" data-a="cancel-edit">' + esc(t('cancel')) + '</button>' : '') + '</div></section>';
+
+    /* liste */
+    var title = cf ? '📁 ' + cf.name : (cardsFolder === '__none' ? '📄 ' + t('noFolder') : t('myCardsIn', { lang: langName(cardsLang), n: list.length }));
+    if (cf || cardsFolder === '__none') title += ' (' + list.length + ')';
+    h += '<section class="panel"><h2>' + esc(title) + '</h2>';
+    if (!list.length) h += '<p class="hint" style="margin:0">' + esc(t('emptyCards')) + '</p>';
+    else { h += '<div class="mini-cards">'; for (i = 0; i < list.length; i++) h += miniCard(list[i], true); h += '</div>'; }
+    h += '</section>';
+
+    h += '<section class="panel"><h2>' + esc(t('saveShare')) + '</h2><p class="hint">' + esc(t('saveShareHint')) + '</p>';
+    h += '<div class="btn-row"><button class="btn blue" data-a="export">' + esc(t('export', { n: store.custom.length })) + '</button><button class="btn yellow" data-a="import">' + esc(t('import')) + '</button><button class="btn pink" data-a="print">' + esc(t('print', { lang: L.code.toUpperCase() })) + '</button><button class="btn" data-a="print-backs">' + esc(t('backs')) + '</button></div><p class="hint" style="margin:10px 0 0">' + esc(t('duplex')) + '</p></section>';
+
+    h += '<section class="panel"><details class="base"><summary>' + esc(t('builtIn', { n: base.length })) + '</summary><div style="height:12px"></div><div class="mini-cards">';
+    for (i = 0; i < base.length; i++) h += miniCard(base[i], false);
+    h += '</div></details></section>';
+    h += '</div>';
+    return h;
+  }
+  function miniCard(c, editable) {
+    var L = langOf(c.lang), h = '<div class="mini" style="--c:' + L.color + '">';
+    if (editable) h += '<div class="mact"><button data-a="edit-card" data-v="' + c.id + '" aria-label="✏️">✏️</button><button data-a="del-card" data-v="' + c.id + '" aria-label="🗑">🗑</button></div>';
+    h += '<div class="mw" lang="' + c.lang + '">' + esc(c.word) + '</div><ul lang="' + c.lang + '">';
+    for (var i = 0; i < c.taboo.length; i++) h += '<li>' + esc(c.taboo[i]) + '</li>';
+    var f = editable && c.folder ? folderById(c.folder) : null;
+    h += '</ul><div class="meta">' + esc(themeName(c.theme)) + ' · ' + (c.level === 2 ? '⭐⭐' : '⭐') + (f ? ' · 📁 ' + esc(f.name) : '') + '</div></div>';
+    return h;
+  }
+  function saveCard() {
+    var w = trim($('f-word').value), tb = [], i;
+    for (i = 0; i < 5; i++) { var v = trim($('f-t' + i).value).replace(/[|,]/g, ' '); if (v) tb.push(v); }
+    if (!w) { toast(t('needWord')); return; }
+    if (tb.length < 3) { toast(t('need3')); return; }
+    var data = { lang: cardsLang, word: w.replace(/[|]/g, ' '), taboo: tb, theme: $('f-theme').value, level: parseInt($('f-level').value, 10) || 1, folder: $('f-folder').value || '' };
+    if (editingId) {
+      for (i = 0; i < store.custom.length; i++) if (store.custom[i].id === editingId) { data.id = editingId; store.custom[i] = data; }
+      editingId = null; toast(t('edited'));
+    } else {
+      for (i = 0; i < store.custom.length; i++) {
+        if (store.custom[i].lang === cardsLang && store.custom[i].word.toLowerCase() === data.word.toLowerCase()) { toast(t('exists')); return; }
+      }
+      data.id = uid(); store.custom.push(data); toast(t('added'));
+    }
+    save(); sfx('ok'); render();
+  }
+  function folderNameTaken(name, exceptId) {
+    for (var i = 0; i < store.folders.length; i++) if (store.folders[i].id !== exceptId && store.folders[i].name.toLowerCase() === name.toLowerCase()) return true;
+    return false;
+  }
+  function newFolder() {
+    inputBox(t('newFolder'), '', t('folderPh'), t('create'), function (name) {
+      if (!name) { toast(t('needName')); return false; }
+      if (folderNameTaken(name)) { toast(t('folderExists')); return false; }
+      var f = { id: uid('f'), name: name.slice(0, 40), color: FOLDER_COLORS[store.folders.length % FOLDER_COLORS.length] };
+      store.folders.push(f); cardsFolder = f.id; save(); render(); toast(t('folderCreated'));
+      return true;
+    });
+  }
+  function renameFolder(f) {
+    inputBox(t('rename'), f.name, t('folderPh'), t('save'), function (name) {
+      if (!name) { toast(t('needName')); return false; }
+      if (folderNameTaken(name, f.id)) { toast(t('folderExists')); return false; }
+      f.name = name.slice(0, 40); save(); render(); toast(t('folderRenamed'));
+      return true;
+    });
+  }
+  function deleteFolder(f, withCards) {
+    for (var j = store.custom.length - 1; j >= 0; j--) {
+      if (store.custom[j].folder === f.id) { if (withCards) store.custom.splice(j, 1); else store.custom[j].folder = ''; }
+    }
+    for (j = store.folders.length - 1; j >= 0; j--) if (store.folders[j].id === f.id) store.folders.splice(j, 1);
+    var ex = store.settings.excluded.indexOf(f.id); if (ex >= 0) store.settings.excluded.splice(ex, 1);
+    cardsFolder = '__all'; editingId = null;
+    save(); render(); toast(t('folderDeleted'));
+  }
+  function playFolder(f) {
+    var s = store.settings, ex = ['__none'];
+    for (var i = 0; i < store.folders.length; i++) if (store.folders[i].id !== f.id) ex.push(store.folders[i].id);
+    s.lang = cardsLang; s.useBase = false; s.useCustom = true; s.excluded = ex; s.themes = []; s.level = 'all';
+    save();
+    if (pool(s).length < 5) toast(t('min5'));
+    go('setup');
+  }
+  function download(obj, name) {
+    var blob = new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    toast(t('exported'));
+  }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dossier'; }
+  function exportCards(folder) {
+    var cards = folder ? customCards(null, folder.id) : store.custom;
+    if (!cards.length) { toast(t('nothingExport')); return; }
+    download({ app: 'ZIP IT! by BROT2YOU', version: 2, folders: folder ? [folder] : store.folders, cards: cards },
+      folder ? 'zip-it-' + slug(folder.name) + '.json' : 'zip-it-mes-cartes.json');
+  }
+  function importCards(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(reader.result), arr = obj && obj.cards ? obj.cards : obj, added = 0, i, j, map = {};
+        if (!isArr(arr)) throw new Error('format');
+        var flds = obj && isArr(obj.folders) ? obj.folders : [];
+        for (i = 0; i < flds.length; i++) {
+          var fo = flds[i]; if (!fo || !fo.id || !fo.name) continue;
+          var found = null;
+          for (j = 0; j < store.folders.length; j++) if (store.folders[j].name.toLowerCase() === String(fo.name).toLowerCase()) found = store.folders[j];
+          if (!found) { found = { id: uid('f'), name: String(fo.name).slice(0, 40), color: FOLDER_COLORS[store.folders.length % FOLDER_COLORS.length] }; store.folders.push(found); }
+          map[fo.id] = found.id;
+        }
+        for (i = 0; i < arr.length; i++) {
+          var c = arr[i];
+          if (!c || !c.word || !c.lang || !isArr(c.taboo) || !c.taboo.length || !langOf(c.lang)) continue;
+          var dup = false;
+          for (j = 0; j < store.custom.length; j++) if (store.custom[j].lang === c.lang && store.custom[j].word.toLowerCase() === String(c.word).toLowerCase()) dup = true;
+          if (dup) continue;
+          store.custom.push({ id: uid(), lang: c.lang, word: String(c.word).slice(0, 30), taboo: c.taboo.slice(0, 5).map(function (x) { return String(x).slice(0, 24); }), theme: THEMES.indexOf(c.theme) >= 0 ? c.theme : 'other', level: c.level === 2 ? 2 : 1, folder: map[c.folder] || '' });
+          added++;
+        }
+        save(); render(); toast(added ? tn('imported', added) : t('noNew'));
+      } catch (e) { toast(t('badFile')); }
+    };
+    reader.readAsText(file);
+  }
+  function printCards() {
+    var L = langOf(cardsLang), list = cardsFolder === '__all' ? (BASE[cardsLang] || []).concat(customCards(cardsLang)) : customCards(cardsLang, cardsFolder), h = '<div class="p-grid">', i, j;
+    for (i = 0; i < list.length; i++) {
+      var c = list[i];
+      h += '<div class="p-card" style="--c:' + L.color + '"><div class="p-w">' + esc(c.word) + '</div><ul>';
+      for (j = 0; j < c.taboo.length; j++) h += '<li>' + esc(c.taboo[j]) + '</li>';
+      h += '</ul><div class="p-f">ZIP IT! · ' + L.code.toUpperCase() + ' · ' + (c.level === 2 ? '★★' : '★') + ' · BROT2YOU</div></div>';
+    }
+    $('print').innerHTML = h + '</div>';
+    setTimeout(function () { window.print(); }, 150);
+  }
+  function printBacks() {
+    var h = '<div class="p-grid">';
+    for (var i = 0; i < 9; i++) h += '<div class="p-back"><img src="img/card-back.webp" alt=""></div>';
+    $('print').innerHTML = h + '</div>';
+    var im = $('print').getElementsByTagName('img'), left = im.length, done = false;
+    function go2() { if (!done) { done = true; window.print(); } }
+    function one() { left--; if (left <= 0) go2(); }
+    for (var j = 0; j < im.length; j++) { if (im[j].complete) { left--; } else { im[j].onload = one; im[j].onerror = one; } }
+    if (left <= 0) setTimeout(go2, 150); else setTimeout(go2, 2500);
+  }
+
+  /* ================= RÈGLES ================= */
+  function vRules() {
+    var tips = dict().tips, i;
+    var h = topbar(esc(t('rules')), 'home') + '<div class="wrap">' + img('m-grad', 'rules-hero', 'ZIP IT!');
+    h += '<section class="panel"><h2>' + esc(t('rulesGoalT')) + '</h2><p style="font-weight:700;margin:0">' + t('rulesGoal') + '</p></section>';
+    h += '<section class="panel"><h2>' + esc(t('howT')) + '</h2><div class="steps">';
+    h += step('#FFC93C', 'icon', t('s1t'), t('s1'));
+    h += step('#38B6FF', 'm-shh', t('s2t'), t('s2'));
+    h += step('#FF7DB5', 'm-surprised', t('s3t'), t('s3'));
+    h += step('#2BC48A', 'm-party', t('s4t'), t('s4'));
+    h += '</div></section>';
+    h += '<section class="panel"><h2>' + esc(t('ptsT')) + '</h2><div class="pts"><div style="background:#C9F5E3">' + img('burst-ok') + '✅ ' + esc(t('btnFound')) + '<small>' + esc(t('pOk')) + '</small></div><div style="background:#FFD0D0">' + img('burst-no') + '⛔ ' + esc(t('btnForbidden')) + '<small>' + esc(t('pNo')) + '</small></div><div style="background:#FFF0C2"><img src="img/m-happy.webp" alt="" style="max-width:70px">⏭ ' + esc(t('btnPass')) + '<small>' + esc(t('pPass')) + '</small></div></div>';
+    h += '<p class="hint" style="margin-top:12px">' + esc(t('ptsHint')) + '</p></section>';
+    h += '<section class="panel"><h2>' + esc(t('classT')) + '</h2><ul class="tips">';
+    for (i = 0; i < tips.length; i++) h += '<li>' + tips[i] + '</li>';
+    h += '</ul></section>';
+    h += '<p class="hint" style="text-align:center">' + esc(t('footer')) + '</p></div>';
+    return h;
+  }
+  function step(c, im, ti, p) { return '<div class="step" style="--c:' + c + '"><div class="bigemo">' + img(im) + '</div><div><h3>' + esc(ti) + '</h3><p>' + esc(p) + '</p></div></div>'; }
+
+  /* ================= ÉVÉNEMENTS ================= */
+  document.addEventListener('click', function (ev) {
+    var el = closestA(ev.target); if (!el) return;
+    var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), k = el.getAttribute('data-k'), s = store.settings, i, f;
+    ac();
+    switch (a) {
+      case 'go':
+        if (v === 'home' && game && view === 'end') game = null;
+        if (v === 'cards') { cardsLang = s.lang; editingId = null; }
+        sfx('click'); go(v); break;
+      case 'ui-pick': uiPicker(); break;
+      case 'ui-set': closeModal(); setUi(v); render(); break;
+      case 'mute': store.mute = !store.mute; save(); render(); break;
+      case 'dys': store.dys = !store.dys; save(); render(); break;
+      case 'lang': s.lang = v; s.themes = []; save(); sfx('click'); render(); break;
+      case 'set': s[k] = (k === 'level') ? v : parseInt(v, 10); save(); sfx('click'); render(); break;
+      case 'toggle': s[k] = !s[k]; save(); sfx('click'); render(); break;
+      case 'rounds': s.rounds = Math.max(1, Math.min(8, s.rounds + parseInt(v, 10))); save(); sfx('click'); render(); break;
+      case 'theme':
+        if (v === '__all') s.themes = [];
+        else { i = s.themes.indexOf(v); if (i >= 0) s.themes.splice(i, 1); else s.themes.push(v); }
+        save(); sfx('click'); render(); break;
+      case 'fold-toggle':
+        i = s.excluded.indexOf(v); if (i >= 0) s.excluded.splice(i, 1); else s.excluded.push(v);
+        save(); sfx('click'); render(); break;
+      case 'start': startGame(); break;
+      case 'begin': beginTurn(); break;
+      case 'ok': case 'taboo': case 'pass': act(a); break;
+      case 'help': game.helpOpen = !game.helpOpen; render(); break;
+      case 'hide': game.hidden = !game.hidden; render(); break;
+      case 'pause': pauseGame(); break;
+      case 'resume': closeModal(); runTimer(); break;
+      case 'stop-turn': closeModal(); endTurn(); break;
+      case 'quit':
+        stopTimer();
+        confirmBox(t('quitTitle'), t('quitText'), t('quitOk'), function () { game = null; go('home'); });
+        break;
+      case 'modal-ok': var cb = modalCb; modalCb = null; closeModal(); if (cb) cb(); break;
+      case 'modal-input-ok':
+        var inp = $('m-input'), fn = modalInputCb;
+        if (fn && fn(trim(inp ? inp.value : '')) !== false) { modalInputCb = null; closeModal(); }
+        break;
+      case 'modal-close':
+        modalCb = null; modalInputCb = null; closeModal();
+        if (game && view === 'play') pauseGame();
+        break;
+      case 'cycle':
+        i = parseInt(el.getAttribute('data-i'), 10); game.log[i].r = RES_CYCLE[game.log[i].r]; sfx('click'); render(); break;
+      case 'validate': validateTurn(); break;
+      case 'rematch': startGame(); break;
+      case 'clang': cardsLang = v; editingId = null; render(); break;
+      case 'cfold': cardsFolder = v; editingId = null; sfx('click'); render(); break;
+      case 'fnew': newFolder(); break;
+      case 'frename': f = folderById(cardsFolder); if (f) renameFolder(f); break;
+      case 'fexport': f = folderById(cardsFolder); if (f) exportCards(f); break;
+      case 'fplay': f = folderById(cardsFolder); if (f) playFolder(f); break;
+      case 'fdel':
+        f = folderById(cardsFolder); if (!f) break;
+        modalCb = null;
+        openModal('<h3>' + esc(t('delFolder')) + '</h3><p>' + esc(t('delFolderText', { name: f.name })) + '</p><button class="btn yellow" data-a="fdel-keep">' + esc(t('keepCards')) + '</button><button class="btn pink" data-a="fdel-all">' + esc(t('delCards')) + '</button><button class="btn" data-a="modal-close">' + esc(t('cancel')) + '</button>');
+        break;
+      case 'fdel-keep': f = folderById(cardsFolder); closeModal(); if (f) deleteFolder(f, false); break;
+      case 'fdel-all': f = folderById(cardsFolder); closeModal(); if (f) deleteFolder(f, true); break;
+      case 'save-card': saveCard(); break;
+      case 'cancel-edit': editingId = null; render(); break;
+      case 'edit-card': editingId = v; render(); window.scrollTo(0, 0); break;
+      case 'del-card':
+        confirmBox(t('delTitle'), t('delText'), t('delOk'), function () {
+          for (var j = store.custom.length - 1; j >= 0; j--) if (store.custom[j].id === v) store.custom.splice(j, 1);
+          if (editingId === v) editingId = null;
+          save(); render(); toast(t('deleted'));
+        });
+        break;
+      case 'export': exportCards(null); break;
+      case 'import': $('import-file').value = ''; $('import-file').click(); break;
+      case 'print': printCards(); break;
+      case 'print-backs': printBacks(); break;
+    }
+  });
+  document.addEventListener('input', function (ev) {
+    var fld = ev.target.getAttribute && ev.target.getAttribute('data-f'); if (!fld) return;
+    var i = parseInt(ev.target.getAttribute('data-i'), 10);
+    if (fld === 'tname') store.settings.teams[i].name = ev.target.value;
+    if (fld === 'tplayers') store.settings.teams[i].players = ev.target.value;
+    save();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'm-input') { ev.preventDefault(); var b = document.querySelector('[data-a="modal-input-ok"]'); if (b) b.click(); return; }
+    if (view !== 'play' || $('modal')) return;
+    var k = ev.key;
+    if (k === 'ArrowRight' || k === 'Enter') { ev.preventDefault(); act('ok'); }
+    else if (k === 'ArrowLeft' || k === 'Backspace') { ev.preventDefault(); act('taboo'); }
+    else if (k === 'ArrowDown' || k === ' ') { ev.preventDefault(); act('pass'); }
+    else if (k === 'Escape' || k === 'p') { pauseGame(); }
+  });
+  $('import-file').addEventListener('change', function () { if (this.files && this.files[0]) importCards(this.files[0]); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && game && view === 'play' && timerId) pauseGame(); });
+
+  render();
+  (function () { var P = ['burst-ok', 'burst-no', 'card-back', 'ready', 'podium', 'm-party', 'm-happy', 'm-surprised', 'm-shh']; for (var i = 0; i < P.length; i++) { var im = new Image(); im.src = 'img/' + P[i] + '.webp'; } })();
+  window.__ZIP_IT__ = { store: function () { return store; }, game: function () { return game; }, pool: pool, BASE: BASE, setUi: function (c) { setUi(c); render(); } };
+})();
+</script>
+</body>
+</html>
